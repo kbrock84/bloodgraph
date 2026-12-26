@@ -109,3 +109,13 @@ export BRAKI_BIN="$PWD/target/blood/braki"
 node tools/markdown.mjs --update README.md docs/github.md
 node tools/markdown.mjs --check README.md docs/github.md
 ```
+
+## Publish change diagrams
+
+The [diagram action](../tools/diagrams/action.yml) builds this revision of the Blood renderer. Use [the workflow](../.github/workflows/diagrams.yml) with full Git history and read-only repository access. In another repository replace the local action path with `kbrock84/braki/tools/diagrams@COMMIT`, using a reviewed full commit ID.
+
+Keep a [gallery](diagrams/README.md) at `docs/diagrams/README.md`. Each standalone `name.braki` has a linked `name.braki.svg`. The action checks the previews, then reports missing gallery links. Reviewers still check whether the diagram explains the implementation.
+
+The `braki-change` artifact contains a standalone Braki file and SVG for the diff. Pull requests use the merge base. Pushes use the previous tip, or the default branch for a new branch. A force push with an unavailable base reports a warning and counts the whole tree. Renames count both paths. Each map shows at most ten groups. Names are shortened and normalized. No file contents, commit messages or PR text are included.
+
+To inspect a change locally with Braki on PATH, run `node tools/diagrams/change.mjs HEAD^ HEAD /tmp/braki-change`. The full diagram source and output are in that directory.

@@ -1,0 +1,18 @@
+diagram[Braki   /   Attached runs in review](down dark)
+
+host = terminal[Editor or CLI | Start a run and show decisions](round red 306x76)
+live = [Standard I/O | JSON events and answers](round purple 306x76)
+engine = [Run loop | Prepare a ready batch](round purple 306x76)
+io = [Child I/O | Write a slice, drain output](round teal 306x76)
+stop = [Disconnect or cancel | Set the stop flag](round orange 264x76)
+exit = [Stop child | Reap and report cancellation](round orange 264x76)
+grid(gap 100x54) {
+  {host}, .
+  {live}, {stop}
+  {engine}, .
+  {io}, {exit}
+}
+{host} <> {live} <> {engine} <> {io}
+{live} -EOF> {stop}
+{stop} > {exit}
+{io} -check flag> {exit}
