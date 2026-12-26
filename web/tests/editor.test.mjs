@@ -147,6 +147,8 @@ test('compact CRT labels leave room for the connector without losing the last le
 test('the OS supplies the initial pair and saved choices survive OS changes', () => {
   assert.deepEqual(initialAppearance(null,null,true),{style:'draft',dark:false})
   assert.deepEqual(initialAppearance(null,null,false),{style:'blackglass',dark:true})
+  assert.deepEqual(initialAppearance('neoblood','dark',true),{style:'neoblood',dark:true})
+  assert.deepEqual(initialAppearance('neoblood','light',false),{style:'neoblood',dark:false})
   assert.deepEqual(initialAppearance('plotter','dark',true),{style:'plotter',dark:true})
   assert.deepEqual(initialAppearance('crt','light',false),{style:'crt',dark:false})
   assert.deepEqual(initialAppearance('crt',null,true),{style:'crt',dark:true})

@@ -19,6 +19,10 @@ export function cardFrame(ink) {
       <path d="M-4 1H230M1 -5V87M225 -4V86M-5 81H231" fill="none" stroke="var(--accent)" opacity=".74" stroke-width="1"/>
       <path d="M0 3L227 1.8M2 83L224 81.8M3 0L2 83" fill="none" stroke="var(--accent)" opacity=".29"/>`
   }
+  if (themeName()==='neoblood') {
+    const outline='M1 1H225V67L211 81H1Z'
+    return glassSurface(outline,ink)+`<path d="M1 1H5V81H1Z M202 81L212 71H215L205 81Z" fill="${ink}"/>`
+  }
   if (themeName()==='plotter') {
     const outline='M7 1H219Q225 1 225 7V75Q225 81 219 81H7Q1 81 1 75V7Q1 1 7 1Z'
     return glassSurface(outline,ink)+`<path d="M7 1H8V81H7Q1 81 1 75V7Q1 1 7 1Z" fill="${ink}"/>`

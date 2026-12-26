@@ -150,6 +150,8 @@ Open **Appearance** in the header. Choose **Cards** to see illustrations and ste
 
 The editor follows your system appearance until you choose a theme or color mode. Light starts in **Draft** and dark starts in **Black Glass**. Open the **Appearance** gear and hover over a theme to preview it. Click a theme or mode to save the pair in this browser. Try **CRT Terminal** for monospaced lettering, glowing outlines and a faint reflection on the glass.
 
+Choose **Neoblood** for a near-black canvas, red accents and clipped corners on workflow cards. Switch to **Light** for dark red ink on warm paper. The matching terminal palette is available with ¦braki theme neoblood¦.
+
 In CRT Terminal, each note looks like a miniature monitor. The ¦>¦ prompt follows the last visible line as you type or resize the note. Use Shift+Enter for a new line. The prompt is part of the theme and stays out of your text.
 
 Choose **Plotter** and **Light** for a warm drafting sheet, colored card edges and folded paper notes. Switching to Dark gives the same drawing a navy background. Use **Ink color** to change the accent. Reset restores Cobalt.
@@ -160,7 +162,7 @@ Every theme supports Light and Dark across the editor, canvas and exported Canva
 
 Use **Appearance → Grid visibility** to adjust the grid in either mode. Set it to 0% to hide it or choose Reset to restore 45%. This browser remembers the setting and applies it to Canvas SVG exports. Dots scale with the diagram and fade at the widest views.
 
-Use **Glass color** in Black Glass or CRT Terminal to choose a preset or a custom color for the logo, controls and dark-mode light. This browser remembers a separate accent for each theme. Reset restores Violet for Black Glass and Phosphor for CRT Terminal. Light mode keeps the white light and uses a darker accent.
+Use **Glass color** in Black Glass, Neoblood or CRT Terminal to choose a preset or a custom color for the logo, controls and dark-mode light. This browser remembers a separate accent for each theme. Reset restores Violet for Black Glass and Phosphor for CRT Terminal. Light mode keeps the white light and uses a darker accent.
 
 **Light intensity** applies across themes and ranges from 0% (off) to 150%. Reset restores 50%. Hovering over the header, logo, sidebar or a menu temporarily boosts the light there by 10%. Canvas SVG exports and reduced-motion mode use fixed reflections.
 
