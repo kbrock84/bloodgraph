@@ -18,7 +18,7 @@ pub struct Arguments {
 pub struct Usage { pub message:str }
 
 priv fn option_error(message:str) -> Usage {
-    Usage { message:"$message\nrun braki --help for usage" }
+    Usage { message:"$message\nrun ${cli_program()} --help for usage" }
 }
 
 priv fn set_value(mut a:Arguments, option:str, value:str) fails { Usage } {
@@ -112,14 +112,14 @@ pub fn arguments(args:Vec<str>)->Arguments fails { Usage } {
 
 pub fn validate_cli(a:Arguments)->str {
     let cmd=if a.words.is_empty() {""} else {a.words[0]}
-    if a.browser && cmd!="edit" {return "--browser is only for braki edit"}
-    if a.plain && cmd!="view" {return "--plain is only for braki view"}
+    if a.browser && cmd!="edit" {return "--browser is only for ${cli_program()} edit"}
+    if a.plain && cmd!="view" {return "--plain is only for ${cli_program()} view"}
     if cmd=="view" && (a.allow_code || a.output!="" || a.format!="") {return "view draws in the terminal without code templates or output files"}
     if a.settings.stdio && (cmd!="run" || a.settings.live || a.settings.tui || a.settings.json || a.settings.show_only || a.settings.yes || a.allow_code) {
-        return "use braki run <file> --stdio without --live, --tui, --json, --yes, --allow-code or --plan"
+        return "use ${cli_program()} run <file> --stdio without --live, --tui, --json, --yes, --allow-code or --plan"
     }
     if a.settings.tui {
-        if cmd!="run" || a.settings.json || a.settings.live || a.settings.show_only {return "use braki run <file> --tui without --live, --json or --plan"}
+        if cmd!="run" || a.settings.json || a.settings.live || a.settings.show_only {return "use ${cli_program()} run <file> --tui without --live, --json or --plan"}
         if a.allow_code {return "--tui cannot load executable templates"}
     }
     if a.safe {
@@ -131,7 +131,7 @@ pub fn validate_cli(a:Arguments)->str {
             return "--safe only supports standalone SVG without --root or --allow-code"
         }
     }
-    if a.discover && cmd!="edit" {return "--discover is only for braki edit"}
-    if a.context!="" && cmd!="architecture" {return "--context is only for braki architecture"}
+    if a.discover && cmd!="edit" {return "--discover is only for ${cli_program()} edit"}
+    if a.context!="" && cmd!="architecture" {return "--context is only for ${cli_program()} architecture"}
     ""
 }

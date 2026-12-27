@@ -43,7 +43,7 @@ priv fn tui_theme_dir()->str needs {std.sys.Env} {
         if !std.path.is_abs_in(std.path.host_flavor(),home) {return ""}
         folder="$home/.config"
     }
-    "$folder/braki/themes"
+    "$folder/${cli_program()}/themes"
 }
 priv fn tui_theme_valid(id:str)->bool {
     if id=="" || id=="new" || id.len()>32 {return false}
@@ -76,7 +76,7 @@ pub fn tui_theme_load(name:str)->str needs {std.sys.Host} {
 }
 pub fn tui_theme_saved()->str needs {std.sys.Host} {
     let dir=tui_theme_dir()
-    let fallback=if tui_graphics() {"glass"} else {"crt"}
+    let fallback=if cli_program()=="bloodgraph" {"neoblood"} else if tui_graphics() {"glass"} else {"crt"}
     if dir=="" {return fallback}
     let saved=project_read("$dir/selected") ?? return fallback
     if tui_theme_load(saved)!="" {saved} else {fallback}
@@ -126,9 +126,9 @@ pub fn tui_theme_command(args:Vec<str>)->u8 needs {std.sys.Host} {
         if !tui_theme_prepare(dir) {return cli_error("cannot create theme directory")}
         let file="$dir/${args[1]}.json"
         if !cli_create(file,text) {return cli_error("cannot create $file, choose a new name")}
-        return cli_print("Created $file\nEdit the colors and run braki theme ${args[1]}\n")
+        return cli_print("Created $file\nEdit the colors and run ${cli_program()} theme ${args[1]}\n")
     }
-    cli_error("use braki theme, braki theme <name> or braki theme new <name>")
+    cli_error("use ${cli_program()} theme, ${cli_program()} theme <name> or ${cli_program()} theme new <name>")
 }
 
 
