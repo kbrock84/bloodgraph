@@ -130,7 +130,7 @@ fn workspace_render(payload:str) -> str fails { InvalidView } {
         if p.connected {
             let status = if p.online {"Connected"} else {"Offline"}
             h.push("<span>${esc(p.folder)}</span><small>$status</small>")
-        } else { h.push("<span>Connect CLI</span>${icon("right",15)}") }
+        } else { h.push("<span>Connect Neoblood</span>${icon("right",15)}") }
         return h
     }
     if p.view != "tree" { fail InvalidView {} }

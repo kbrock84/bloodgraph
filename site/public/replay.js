@@ -326,29 +326,6 @@ function decide(value) {
 }
 $('accept').onclick = () => decide('Approved')
 $('reject').onclick = () => decide('Declined')
-const studioLabel = $('expand').innerHTML
-function syncStudio() {
-  const active = location.hash === '#studio'
-  document.body.classList.toggle('studio', active)
-  $('expand').innerHTML = active ? 'Exit studio ×' : studioLabel
-  $('expand').setAttribute('aria-pressed', String(active))
-  window.scrollTo(0, 0)
-}
-function toggleStudio() {
-  history.replaceState(
-    null,
-    '',
-    location.hash === '#studio'
-      ? location.pathname + location.search
-      : '#studio',
-  )
-  syncStudio()
-}
-$('expand').onclick = toggleStudio
-window.addEventListener('hashchange', syncStudio)
-document.onkeydown = (e) => {
-  if (e.key === 'Escape' && document.body.classList.contains('studio'))
-    toggleStudio()
-}
-syncStudio()
+// Keep links to the first public preview working.
+if (location.hash === '#studio') location.replace('/studio/')
 render()

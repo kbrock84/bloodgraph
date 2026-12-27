@@ -90,7 +90,7 @@ export function bridge(link) {
         headers:{'X-Braki-Key':match[2],'Content-Type':'application/json'}, body:JSON.stringify(body)
       })
     } catch {
-      throw Error('CLI unreachable. Check the terminal and local network permission.')
+      throw Error('Cannot reach Bloodgraph. Check the terminal, your local network permission and the private link.')
     }
     if (result.status===403) throw Error('Link expired. Connect with the latest link.')
     const data=await result.json()
@@ -102,7 +102,7 @@ export function bridge(link) {
     patch:async ()=>(await post('diff',{})).patch,
     list: (files,refresh=false) => post('files',{refresh,known:Object.fromEntries(files.map(f=>[f.name,f.version]))}),
     write: async (name,source,version) => (await post('save',{name,source,version})).version,
-    run: (name,version) => post('run',{name,version})
+    run: (name,version,target) => post('run',{name,version,target})
   }
 }
 

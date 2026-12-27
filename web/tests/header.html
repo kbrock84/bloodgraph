@@ -26,7 +26,7 @@
   state.running = true
   await Promise.resolve()
   panel.showPopover()
-  if (run.textContent.trim() !== 'Running' || run.getAttribute('aria-label') !== 'Running workflow') {
+  if (run.textContent.trim() !== 'Review open' || run.getAttribute('aria-label') !== 'Review open in Neoblood') {
     throw Error('The Run button missed the status change')
   }
   if (before !== JSON.stringify(labels())) {

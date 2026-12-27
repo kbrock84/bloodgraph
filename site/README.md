@@ -1,41 +1,71 @@
-# Bloodgraph website
+# Bloodgraph Studio
 
-[Homepage](https://bloodgraph.dev/) · [Studio](https://bloodgraph.dev/#studio) · [Replay diagram](../docs/diagrams/site.braki.svg)
+[Open Studio](https://bloodgraph.dev/studio/) · [Edit the zoom example](https://bloodgraph.dev/studio/#fix-zoom) · [Architecture](../docs/diagrams/studio-web.braki.svg)
 
-Cloudflare serves `public/` as static assets. The eight nodes replay a
-simulated terminal fix. Selecting a node shows its work. The last stage
-lets you inspect the illustrative diff and approve or decline it. Reloading
-resets the page. All actions stay in the browser. The Braki editor in
-[web/](../web/) and the native CLI have separate builds.
+The homepage replays a simulated review. Studio builds the Braki visual editor
+from [web/](../web/). Blood compiles the [interface](../web/blood/) and
+[Braki compiler](../blood/wasm/) into separate WebAssembly modules.
+Canvas and Code edit the same document. Unpaired drafts live in IndexedDB.
 
-## Preview and check
+## Run from a project
 
-From the repository root, start a local server.
+Build the [Bloodgraph connector and Neoblood](https://github.com/kbrock84/bloodgraph/tree/b446a76c3ca55e021d876a2d5f9afccd034addbc#studio).
+From a trusted directory run `bloodgraph edit --neoblood`. Keep the link
+private. For an existing Studio tab, add `--no-open` and paste the link into
+**Connect Neoblood**. Allow local network access if prompted.
+
+Choose **Workspace check → Run → Save to project → Agent workspace**.
+The five commands need no provider or project setup. Inspect each request in
+Neoblood, then press `y` followed by Enter to approve or `d` to decline.
+Press `e` and quit the editor with `:q` before requesting another review.
+Stop the waiting bridge with Ctrl+C.
+
+Choose **Full Braki review** for questions, branches, edits or large graphs.
+Approval there covers the entire run. Press `q` after the result to return
+to the editor. Only the terminal knows the execution outcome.
+
+**Review a change** needs Git, Codex and Claude Code. **Fix terminal zoom**
+also calls the OpenCode CLI as a Script block. It prepares a proposal without
+applying a patch. Only run these in a trusted checkout with configured
+providers. Commands use local privileges. Agent prompts can send project
+data to a provider and incur charges.
+
+## Build and test
+
+Use the [web prerequisites](../web/README.md) with Blood 0.0.20 on PATH.
+From the repository root run
 
 ```sh
+(cd blood && blood pkg fetch)
+npm --prefix web ci
+npm --prefix web test
+node site/build.mjs
 python3 -m http.server 18472 --directory site/public --bind 127.0.0.1
 ```
 
-In a second terminal, run the browser checks. Only the checks need Node
-and Playwright. Set `CHROME` to use an existing Chromium executable instead
-of installing a browser.
+In another terminal install Playwright. Set `CHROME` for an existing
+Chromium executable or use the install command below.
 
 ```sh
 npm install --prefix site --no-save --package-lock=false playwright@1.61.1
 site/node_modules/.bin/playwright install chromium
 node site/smoke.mjs http://127.0.0.1:18472/
+node site/integration.mjs
 ```
 
-Add `--capture` to the local test to refresh the 1200×630 social preview
-at `site/public/cover.png`. Review it before publishing.
+The integration test requires tmux and the matching `bloodgraph`, `braki`
+and `neoblood` binaries on PATH. It uses a temporary folder, approves the
+local example and declines a second review. Use the local build you control.
+Add `--capture` to the local smoke test to refresh the homepage social preview.
 
 ## Publish
 
-Use Wrangler with access to the Bloodgraph zone. The configuration binds
-both `bloodgraph.dev` and `www.bloodgraph.dev`. Keep `no-transform` on the
-response so the deployed page runs only the scripts shipped with the site.
+Rebuild before publishing. Only `site/public/` is deployed. Generated
+`studio/` assets are ignored by Git. The `www` editor uses the canonical
+origin for browser drafts and exact-origin local pairing.
 
 ```sh
+node site/build.mjs
 wrangler deploy --dry-run --config site/wrangler.jsonc
 wrangler deploy --config site/wrangler.jsonc
 node site/smoke.mjs

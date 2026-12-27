@@ -182,7 +182,14 @@ footer>*:only-child {margin-left:auto}
 .danger,.formError {color:var(--error)!important}
 #all {grid-template-columns:repeat(auto-fill,minmax(92px,1fr));max-height:58vh}
 .catalog {width:640px}
-.plan {overflow:auto;max-height:44dvh;margin:18px 0}
+dialog:has(.plan) {width:min(610px,96vw)}
+dialog:has(.plan) footer,dialog:has(#pair) footer {flex-wrap:wrap}
+dialog:has(.plan) footer button:first-child {margin-right:auto}
+dialog:has(#pair) pre {white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:550px) {
+  dialog:has(.plan) footer button {flex:1 0 100%;justify-content:center}
+}
+.plan {overflow:auto;max-height:46dvh;margin:18px 0}
 .step {gap:14px;padding:12px 0;border-top:1px solid var(--border)}
 .step>svg {flex:none}
 .step div {min-width:0;overflow-wrap:anywhere}

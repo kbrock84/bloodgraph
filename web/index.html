@@ -1,11 +1,15 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-style="blackglass">
+<html lang="en" data-theme="dark" data-style="neoblood">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:*; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
-  <title>braki · Diagram editor</title>
+  <link rel="canonical" href="https://bloodgraph.dev/studio/">
+  <meta property="og:image" content="https://bloodgraph.dev/cover.png">
+  <meta property="og:title" content="Bloodgraph Studio · Workflow editor">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Bloodgraph Studio · Workflow editor</title>
   <meta name="description" content="Sketch architectures, connect agents and scripts, and run workflows on your own machine. A local-first editor for Braki diagrams.">
   <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/src/ui/style.css">
@@ -22,7 +26,7 @@
   <template id="startup-error">
     <section class="startupError" aria-labelledby="startup-title">
       <div role="alert">
-        <h1 id="startup-title">Braki could not load the editor</h1>
+        <h1 id="startup-title">Bloodgraph Studio could not load the editor</h1>
         <p>Check your connection and reload the page. Your saved diagrams are unchanged.</p>
       </div>
       <button class="primary" id="retry-startup">Reload editor</button>
