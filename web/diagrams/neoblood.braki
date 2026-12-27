@@ -1,0 +1,14 @@
+diagram[Braki   /   Neoblood appearance](down dark)
+menu = [Appearance | Preview or select](round red 198x68)
+theme = [Neoblood | Day and night colors](round purple 198x68)
+prefs = [Browser storage | Style and tint](round purple 198x68)
+scene = [Canvas | Workflow cards](round teal 198x68)
+exported = [Canvas SVG | Portable artwork](round teal 198x68)
+grid(gap 110x68) {
+  {menu}, {theme}, {scene}
+  {prefs}, {exported}
+}
+{menu} -Preview> {theme}
+{menu} -Save> {prefs}
+{theme} -Paint> {scene}
+{scene} -Export> {exported}

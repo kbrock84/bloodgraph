@@ -10,6 +10,7 @@ export const glassColors = [
   {name: 'Phosphor', accent: '#70ff9f', day: '#006436', shine: '67 255 129'},
   {name: 'Cobalt', accent: '#739bff', day: '#254fd3', shine: '59 106 255'},
   {name: 'Rose', accent: '#ff84b4', day: '#b32162', shine: '255 54 129'},
+  {name: 'Blood', accent: '#ff5e69', day: '#a60b31', shine: '255 38 59'},
   {name: 'Amber', accent: '#ffbf68', day: '#985000', shine: '255 138 25'},
 ]
 const violet = glassColors[0].accent

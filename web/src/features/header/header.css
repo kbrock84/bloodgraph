@@ -20,9 +20,9 @@
 #appearance[popover] {
   --anchor-y: calc(var(--header) + 5px);
   position: fixed;
-  inset: var(--anchor-y) auto auto clamp(8px, var(--anchor-x), 100vw - 252px);
+  inset: var(--anchor-y) auto auto clamp(8px, var(--anchor-x), 100vw - 280px);
   margin: 0;
-  width: min(244px, 100vw - 16px);
+  width: min(272px, 100vw - 16px);
   max-height: calc(100dvh - var(--anchor-y) - 8px);
   padding: 9px;
   overflow: auto;

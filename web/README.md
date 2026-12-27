@@ -86,3 +86,9 @@ Try the affected workflow in a browser with a disposable draft. Check
 keyboard focus, a narrow window and a reload when those affect the change.
 For canvas changes, also try dragging a connected block and expanding a
 group. Use `node web/bench/layout.mjs` after the test build for layout work.
+
+## Neoblood theme
+
+Choose **Appearance → Neoblood** on [braki.dev](https://braki.dev) to use the Blood palette. The browser remembers the selected mode and tint independently of the CLI. For the matching [Neoblood](https://neoblood.dev) palette in a terminal, run `braki theme neoblood`.
+
+[![Theme preview, preferences and SVG export](diagrams/neoblood.braki.svg)](diagrams/neoblood.braki)

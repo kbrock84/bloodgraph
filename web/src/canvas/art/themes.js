@@ -4,6 +4,7 @@
 export const defaultTheme = 'blackglass'
 export const themes = {
   blackglass:['Black Glass',['#d8dce7','#5d36d8'],['#000000','#ad91ff']],
+  neoblood:['Neoblood',['#f5eae0','#a60b31'],['#0e0d0f','#ff5e69']],
   crt:['CRT Terminal',['#dce9df','#006436'],['#020906','#70ff9f']],
   plotter:['Plotter',['#f5f3ec','#254fd3'],['#101827','#739bff']],
   draft:['Draft',['#f3efe4','#383a3c'],['#191b1b','#dedacf']]
@@ -25,6 +26,6 @@ export const defaultGridVisibility = 45
 // A mono cell can take 0.61em in fallback fonts. Keep long labels clear
 // of the connector without shrinking the whole card or dropping characters.
 export function fitLabel(value, size, available) {
-  if (!['crt','draft'].includes(themeName()) || [...value].length * size * .61 <= available) return ''
+  if (!['crt','draft','neoblood'].includes(themeName()) || [...value].length * size * .61 <= available) return ''
   return ` textLength="${available}" lengthAdjust="spacingAndGlyphs"`
 }
