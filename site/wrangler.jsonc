@@ -1,0 +1,11 @@
+{
+  "name": "bloodgraph-dev",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "./public" },
+  "routes": [
+    { "pattern": "bloodgraph.dev", "custom_domain": true },
+    { "pattern": "www.bloodgraph.dev", "custom_domain": true }
+  ]
+}

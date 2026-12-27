@@ -1,5 +1,7 @@
 # Bloodgraph
 
+[Interactive demo](https://bloodgraph.dev/) · [Open Studio](https://bloodgraph.dev/#studio) · [Site source](site/)
+
 Diagrams and agent workflows for [Neoblood](https://github.com/kbrock84/neoblood),
 other editors and the terminal. Bloodgraph is a fork of
 [Braki](https://github.com/kbrock84/braki) from [`09a55ca`](https://github.com/kbrock84/braki/commit/09a55ca3bfd1deffe82879350dd7970c1b27f3c6).

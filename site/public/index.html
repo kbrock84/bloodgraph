@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bloodgraph · Agent workflow studio</title>
+    <meta
+      name="description"
+      content="Follow a patch through parallel agents, tests and human approval. Design workflows with Braki and run them in Neoblood or your terminal."
+    />
+    <meta name="theme-color" content="#080708" />
+    <link rel="canonical" href="https://bloodgraph.dev/" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://bloodgraph.dev/" />
+    <meta property="og:site_name" content="Bloodgraph" />
+    <meta property="og:title" content="Bloodgraph · Agent workflow studio" />
+    <meta
+      property="og:description"
+      content="See how parallel agents work together. Inspect the patch and make the final call in a hands-on demo."
+    />
+    <meta property="og:image" content="https://bloodgraph.dev/cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Bloodgraph showing Codex, Claude Code and OpenCode investigating a patch in parallel."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/site.css" />
+    <script src="/replay.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a
+        class="brand"
+        href="https://github.com/kbrock84/bloodgraph"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <svg
+          viewBox="0 0 32 38"
+          fill="none"
+          stroke="#ff334b"
+          stroke-width="3.2"
+          aria-hidden="true"
+        >
+          <path d="M16 4 4 22v6l6 6h12l6-6v-6L16 4Z" />
+          <path d="M16 34V21m0 6-9-9m9 9 9-9" />
+          <path fill="#ff334b" d="M14 15h4v4h-4z" /></svg
+        >BLOODGRAPH</a
+      >
+      <nav>
+        <a
+          class="hideSm"
+          href="https://neoblood.dev"
+          target="_blank"
+          rel="noreferrer"
+          >Neoblood <span>↗</span></a
+        ><a
+          href="https://github.com/kbrock84/bloodgraph/blob/main/docs/guide.md"
+          target="_blank"
+          rel="noreferrer"
+          >Guide <span>↗</span></a
+        ><a
+          href="https://github.com/kbrock84/bloodgraph"
+          target="_blank"
+          rel="noreferrer"
+          >GitHub <span>↗</span></a
+        >
+      </nav>
+    </header>
+    <main>
+      <div class="hero">
+        <div>
+          <div class="eyebrow">
+            Agent workflow studio &nbsp; / &nbsp; Built on Braki
+          </div>
+          <h1 aria-label="Bloodgraph">
+            <svg id="word" viewBox="0 0 709 105" aria-hidden="true">
+              <g transform="translate(8 3) skewX(-4)">
+                <path
+                  transform="translate(0 0)"
+                  fill="#f4e9d7"
+                  fill-rule="evenodd"
+                  d="M0 0H51L62 11V41L54 49L62 57V87L51 98H0ZM20 17V40H41V17ZM20 57V81H41V57Z"
+                />
+                <path
+                  transform="translate(70 0)"
+                  fill="#f4e9d7"
+                  fill-rule="evenodd"
+                  d="M0 0H21V79H59V98H0Z"
+                />
+                <path
+                  transform="translate(140 0)"
+                  fill="#f4e9d7"
+                  fill-rule="evenodd"
+                  d="M11 0H51L62 11V87L51 98H11L0 87V11ZM21 18V80H41V18Z"
+                />
+                <path
+                  transform="translate(210 0)"
+                  fill="#f4e9d7"
+                  fill-rule="evenodd"
+                  d="M11 0H51L62 11V87L51 98H11L0 87V11ZM21 18V80H41V18Z"
+                />
+                <path
+                  transform="translate(280 0)"
+                  fill="#f4e9d7"
+                  fill-rule="evenodd"
+                  d="M0 0H46L62 16V82L46 98H0ZM21 18V80H36L41 75V23L36 18Z"
+                />
+                <path
+                  transform="translate(350 0)"
+                  fill="#ff2e46"
+                  fill-rule="evenodd"
+                  d="M11 0H51L62 11V32H41V18H21V80H41V61H31V44H62V87L51 98H11L0 87V11Z"
+                />
+                <path
+                  transform="translate(420 0)"
+                  fill="#ff2e46"
+                  fill-rule="evenodd"
+                  d="M0 0H51L62 11V50L51 61L65 98H42L30 63H21V98H0ZM21 18V45H41V18Z"
+                />
+                <path
+                  transform="translate(490 0)"
+                  fill="#ff2e46"
+                  fill-rule="evenodd"
+                  d="M0 98L14 0H49L63 98H42L40 79H23L21 98ZM25 61H38L32 16H30Z"
+                />
+                <path
+                  transform="translate(560 0)"
+                  fill="#ff2e46"
+                  fill-rule="evenodd"
+                  d="M0 0H51L62 11V56L51 67H21V98H0ZM21 18V49H41V18Z"
+                />
+                <path
+                  transform="translate(630 0)"
+                  fill="#ff2e46"
+                  fill-rule="evenodd"
+                  d="M0 0H21V39H41V0H62V98H41V58H21V98H0Z"
+                />
+              </g>
+              <path
+                fill="#080708"
+                d="M-2 82 173 51 0 87ZM350 80 500 45 352 85ZM528 61 711 22 709 16ZM270 16 333 0H356Z"
+              />
+            </svg>
+          </h1>
+        </div>
+        <p>
+          <b>See what your agents are doing.</b>Connect agents, commands and
+          approval steps in one graph. Run it in Neoblood or from your terminal.
+        </p>
+      </div>
+      <section class="panel" aria-label="Interactive workflow demo">
+        <div class="bar">
+          <div>
+            <span class="tag hideSm">Demo replay</span
+            ><span class="name">fix-zoom.braki</span>
+          </div>
+          <div class="controls">
+            <button
+              id="restart"
+              class="icon"
+              title="Restart demo"
+              aria-label="Restart demo"
+            >
+              ↺
+            </button>
+            <button id="play" class="button primary">▶ Play demo</button
+            ><button id="expand" class="button" aria-pressed="false">
+              Studio
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M1 6V1H6M10 1H15V6M15 10V15H10M6 15H1V10"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <noscript>Enable JavaScript to play the workflow demo.</noscript>
+        <div class="board">
+          <div class="graph">
+            <svg
+              id="network"
+              viewBox="0 0 1300 408"
+              role="group"
+              aria-label="Workflow stages"
+            ></svg>
+          </div>
+          <div id="compact"></div>
+        </div>
+        <div id="rail" class="rail" aria-label="Jump to stage"></div>
+        <div class="detail">
+          <div>
+            <div id="kind" class="kind"></div>
+            <div id="who"></div>
+          </div>
+          <div id="detail" aria-live="polite"></div>
+          <div class="actions">
+            <button
+              class="button"
+              id="changes"
+              aria-expanded="false"
+              aria-controls="diff"
+            >
+              View diff
+            </button>
+            <div class="actions" id="decision">
+              <button class="button" id="reject">Decline</button
+              ><button class="button primary" id="accept">Approve</button>
+            </div>
+          </div>
+        </div>
+        <pre
+          id="diff"
+        ><span class="path">Illustrative diff   /   src/terminal/host.blood</span>
+<span class="del">- if resized { reported = CellPixels {} }</span>
+<span class="add">+ if resized { request_measurement() }</span>
+<span class="add">+ if waiting_for_reply { keep_last_confirmed_size() }</span></pre>
+      </section>
+    </main>
+    <footer>
+      <div>
+        <strong>Interactive demo</strong> &nbsp; / &nbsp; Simulated agents. No
+        commands run or files change.
+      </div>
+      <a
+        href="https://github.com/kbrock84/bloodgraph/tree/e0dd60f81556da51f19637853b89f0983b96731c#try-bloodgraph"
+        target="_blank"
+        rel="noreferrer"
+        >Try the native build ↗</a
+      >
+    </footer>
+  </body>
+</html>
