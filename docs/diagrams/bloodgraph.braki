@@ -1,0 +1,22 @@
+diagram[Bloodgraph   /   Neoblood and other clients](down dark)
+neo = terminal[Neoblood | Graph, timeline and review](round red 246x76)
+other = code[Other editors | LSP and attached runs](round purple 246x76)
+shell = terminal[Standalone | Check, view, plan or run](round teal 246x76)
+host = [Bloodgraph | Braki command line and I/O](round red 254x76)
+lib = [Braki library | Compile and validate graphs](round purple 254x76)
+plugin = [Library plugins | Trusted custom renderers](round teal 246x76)
+runner = [Braki runner | Permissions and execution](round red 254x76)
+output = file[Portable output | SVG and HTML](round teal 246x76)
+grid(gap 68x76) {
+    {neo}, {other}, {shell}
+    ., {host}, .
+    {runner}, {lib}, {output}
+    ., {plugin}, .
+}
+{neo} > {host}
+{other} > {host}
+{shell} > {host}
+{host} > {lib}
+{host} -Run> {runner}
+{host} -Render> {output}
+{plugin} > {lib}

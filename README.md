@@ -1,4 +1,24 @@
-# braki
+# Bloodgraph
+
+Diagrams and agent workflows for [Neoblood](https://github.com/kbrock84/neoblood),
+other editors and the terminal. Bloodgraph is a fork of
+[Braki](https://github.com/kbrock84/braki) from [`09a55ca`](https://github.com/kbrock84/braki/commit/09a55ca3bfd1deffe82879350dd7970c1b27f3c6).
+
+The [Blood library](blood/braki) owns the graph language and validation.
+The [CLI](blood/README.md) handles files, interactive views, workflow
+execution, LSP and the attached-run protocol. Editors can follow a run over
+standard I/O without embedding the runner. The same `.braki` files work
+from a shell.
+
+[![Bloodgraph clients, reusable core and workflow runner](docs/diagrams/bloodgraph.braki.svg)](docs/diagrams/bloodgraph.braki)
+
+[Architecture](docs/diagrams/README.md) · [Extension interface](blood/braki/plugin.blood) · [Apache 2.0](LICENSE)
+
+## Braki reference
+
+The reference below describes upstream Braki, including its packages and site.
+Bloodgraph has no separate package release. Upstream publishing and preview
+workflows are kept as [inactive references](.github/upstream-workflows).
 
 Diagrams from brackets. Easy to read, easy to write, and easy for an LLM to get right.
 

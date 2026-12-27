@@ -1,6 +1,10 @@
-# Braki diagrams
+# Bloodgraph diagrams
 
 Select a diagram to open its editable Braki source. Each full-size SVG is also available separately.
+
+## Clients and core
+
+[![Neoblood and standalone clients use the same Braki library.](bloodgraph.braki.svg)](bloodgraph.braki)
 
 ## From brackets to output
 
@@ -22,7 +26,6 @@ The Blood library receives file contents from its caller. Rendering, workflow va
 
 For each change, review the affected diagram. Update the source when ownership, data flow, behavior or recovery changes. Cover new paths here and link the relevant diagram in the pull request. Describe a proposed integration separately from a working one.
 
-The **Braki diagrams** check publishes a downloadable SVG and its source for each push and pull request. This map counts changed files by directory. Renames count as a removal and an addition. It complements the manually maintained behavior diagrams above.
 
 Regenerate from the repository root with the Blood build of [Braki](https://github.com/kbrock84/braki/blob/main/blood/README.md).
 

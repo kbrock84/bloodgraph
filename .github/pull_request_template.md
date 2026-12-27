@@ -4,9 +4,9 @@
 
 ## Braki diagrams
 
-[Architecture gallery](https://github.com/kbrock84/braki/tree/main/docs/diagrams)
+[Architecture gallery](https://github.com/kbrock84/bloodgraph/tree/main/docs/diagrams)
 
-<!-- Embed the relevant SVG and link its editable .braki source. Update both in this PR when behavior changes. For an unchanged design, say which path you checked. The Braki diagrams check also publishes changed paths. -->
+<!-- Embed the relevant SVG and link its editable .braki source. Update both in this PR when behavior changes. For an unchanged design, say which path you checked. -->
 
 ## Verification
 
