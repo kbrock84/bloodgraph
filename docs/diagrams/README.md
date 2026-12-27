@@ -2,6 +2,12 @@
 
 Select a diagram to open its editable Braki source. Each full-size SVG is also available separately.
 
+## Studio review
+
+[![Studio pairs to a local project and hands the saved graph to Neoblood for native review.](studio.braki.svg)](studio.braki)
+
+[Full-size SVG](studio.braki.svg)
+
 ## Clients and core
 
 [![Neoblood and standalone clients use the same Braki library.](bloodgraph.braki.svg)](bloodgraph.braki)

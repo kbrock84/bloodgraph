@@ -50,6 +50,43 @@ and run notes and approvals under `~/.bloodgraph`. An absolute `BRAKI_HOME`
 overrides the run directory for compatibility. The [upstream build](blood/README.md)
 retains Braki defaults.
 
+## Studio
+
+[Open Bloodgraph Studio](https://bloodgraph.dev/studio/) to edit a workflow
+without connecting a terminal. To run it, build Bloodgraph as described
+above. In another checkout, build [Neoblood with Studio review](https://github.com/kbrock84/neoblood/tree/652cabc542e9b3e240e3594f15eaffbbf33c04bc)
+with Blood 0.0.22. On Linux or Ubuntu WSL, put both builds on PATH. For example,
+from a folder containing both repositories, after building each one, run
+
+```sh
+export PATH="$PWD/bloodgraph/target/bloodgraph/bin:$PWD/neoblood:$PATH"
+mkdir -p studio-playground
+cd studio-playground
+bloodgraph edit --neoblood
+```
+
+The terminal prints a private link and tries to open it. If you already have
+a Studio tab open, use `--no-open` and paste the link into **Connect Neoblood**.
+Allow access to your local network when the browser asks. The connection
+permits Studio to read and save .braki files in this directory, .braki/ and
+diagrams/. Use `bloodgraph edit . --neoblood` to share just the current folder.
+Use `--discover` only when you want additional project subfolders.
+
+1. Select **Workspace check** and choose **Run → Save to project**.
+2. Choose **Agent workspace**. Review the plan and each local command in the
+   terminal. Use `y` then Enter to allow once or `d` to decline. No account
+   is needed for this sample.
+3. Press `e` then `:q` to close Neoblood and accept another request.
+   For conditional workflows choose **Full Braki review** instead. Approval
+   there covers the whole run. Press `q` after a result, then `:q`.
+4. Press Ctrl+C in the waiting terminal to disconnect every tab.
+
+Only the native review authorizes execution. Commands have your permissions
+and agent prompts can send project data to a provider. An editor closing
+does not establish that a run succeeded. Check the terminal for results.
+
+[Studio diagram](docs/diagrams/studio.braki.svg) · [Braki source](docs/diagrams/studio.braki)
+
 ## Braki reference
 
 The reference below describes upstream Braki, including its packages and site.

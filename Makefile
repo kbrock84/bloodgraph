@@ -15,6 +15,7 @@ demo: bloodgraph
 test: bloodgraph
 	cd blood && blood --frozen test
 	python3 tests/bloodgraph.py $(BIN)/bloodgraph
+	python3 tests/studio.py $(BIN)/bloodgraph
 	python3 tests/lsp.py $(BIN)/bloodgraph
 	python3 tests/run_stdio.py $(BIN)/bloodgraph
 	python3 tests/terminal/render.py $(BIN)/bloodgraph
