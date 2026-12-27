@@ -1,0 +1,21 @@
+diagram[Braki   /   The Blood implementation](down dark)
+callers = group[01    Entry points](row gap 44 red) {
+  cli = terminal[Native CLI | Files and standard input](red round 218x74)
+  lsp = code[Language server | Editor documents](red round 218x74)
+  web = monitor[Web editor | WebAssembly adapter](red round 218x74)
+}
+core = group[02    Blood library    /    no host access](row gap 44 purple) {
+  parse = [Compile | Source and supplied files](round purple 218x74)
+  graph = [Graph | Nodes, links and issues](round purple 218x74)
+  draw = [Layout and render | Shapes and routes](round purple 218x74)
+  {parse} > {graph} > {draw}
+}
+out = group[03    Output](row gap 44 teal) {
+  issues = [Diagnostics | Check and LSP](round teal 218x74)
+  plan = [Validated run plan | CLI controls execution](round teal 218x74)
+  image = file[SVG or HTML | Static preview](round teal 218x74)
+}
+{callers} -source> {core}
+{parse} > {issues}
+{graph} > {plan}
+{draw} > {image}

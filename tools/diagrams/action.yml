@@ -1,0 +1,66 @@
+name: Braki diagrams
+description: Check linked architecture previews and publish a safe, per-change SVG.
+runs:
+  using: composite
+  steps:
+    - name: Build the pinned Braki Blood CLI
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/braki-bin"
+        cd "$RUNNER_TEMP/braki-bin"
+        curl -fsSL --retry 3 -o blood.tar.gz https://github.com/anomalyco/blood/releases/download/v0.0.20/blood-0.0.20-linux-x86_64.tar.gz
+        echo '84c56ebaf9043debfb346ecb1e1463bfe58f95ad533884f2b26b890d7d7d91c7  blood.tar.gz' | sha256sum -c -
+        tar -xzf blood.tar.gz
+        export PATH="$PWD:$PATH"
+        cd "$GITHUB_ACTION_PATH/../.."
+        node blood/assets.mjs
+        cd blood
+        blood pkg fetch
+        blood build braki_cli.main -o "$RUNNER_TEMP/braki-bin/braki"
+
+    - name: Render the changed paths
+      shell: bash
+      env:
+        BEFORE: ${{ github.event.before }}
+        PR_BASE: ${{ github.event.pull_request.base.sha }}
+        PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      run: |
+        set -euo pipefail
+        export BRAKI_BIN="$RUNNER_TEMP/braki-bin/braki"
+        base="$BEFORE"
+        head="${PR_HEAD:-HEAD}"
+        if [[ -n "$PR_BASE" ]]; then
+          base=$(git merge-base "$PR_BASE" "$head")
+        elif [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+          base=$(git merge-base "origin/$DEFAULT_BRANCH" HEAD || git hash-object -t tree /dev/null)
+        elif ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+          # A force push can make the old tip unavailable. Do not label a different diff as this one.
+          echo "::warning::Previous tip unavailable. Showing the current tree."
+          base=$(git hash-object -t tree /dev/null)
+        fi
+        node --test "$GITHUB_ACTION_PATH/change.test.mjs"
+        node "$GITHUB_ACTION_PATH/change.mjs" "$base" "$head" "$RUNNER_TEMP/braki-change"
+
+    - id: artifact
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      with:
+        name: braki-change
+        path: ${{ runner.temp }}/braki-change/
+        if-no-files-found: error
+
+    - name: Check the architecture gallery
+      shell: bash
+      env:
+        DOWNLOAD: ${{ steps.artifact.outputs.artifact-url }}
+      run: |
+        set -euo pipefail
+        export BRAKI_BIN="$RUNNER_TEMP/braki-bin/braki"
+        echo "[Change SVG and Braki source]($DOWNLOAD) · [Architecture gallery]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA/docs/diagrams)" >> "$GITHUB_STEP_SUMMARY"
+        node "$GITHUB_ACTION_PATH/../markdown.mjs" --check docs/diagrams/README.md
+        for file in docs/diagrams/*.braki docs/diagrams/*.braki.svg; do
+          source=${file%.svg}
+          name=${source##*/}
+          grep -Fq "]($name.svg)]($name)" docs/diagrams/README.md || { echo "Unlinked diagram $name"; exit 1; }
+        done

@@ -20,6 +20,15 @@ user[Shopper] -clicks buy> {web} > {valid}
 
 Those two are [checkout.braki](examples/checkout.braki) and [login.braki](examples/login.braki).
 
+[Architecture and flow diagrams](docs/diagrams/README.md)
+
+<details>
+<summary>View the architecture in Braki</summary>
+
+[![Architecture and data flow](docs/diagrams/architecture.braki.svg)](docs/diagrams/architecture.braki)
+
+</details>
+
 ## Put things where you want them
 
 Nodes line up by themselves. When you want a say, list them in a `row`, `column` or `grid`, and they go exactly there:
