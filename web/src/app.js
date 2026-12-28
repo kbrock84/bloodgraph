@@ -1,6 +1,6 @@
 import {render as bloodView} from './blood.js'
 import { $, $$, icon, button, esc, menu, modal, toast, download, inspectorDelay } from './ui/ui.js'
-import { add, append, byId, compiler, connection, ident, label, named, position, quoted, removeRanges,
+import { add, agentOptions, agents, append, byId, compiler, connection, ident, label, named, position, quoted, removeRanges,
   replace, samples as examples, title, view } from './diagram/model.js'
 import zoom from './diagram/fix-zoom.braki?raw'
 import localCheck from './diagram/workspace-check.braki?raw'
@@ -748,14 +748,21 @@ function run() {
   plan={file,source:file.source,cli}
   const steps=model.nodes.filter(n=>n.source.step)
   const fullReview=steps.length>20 || steps.some(n=>['ask','input'].includes(n.kind) ||
-    n.source.looks.includes('edit') || n.text.length>24) || model.edges.some(e=>e.outcome)
+    n.text.length>24) || model.edges.some(e=>e.outcome)
   const content=bloodView('menu',{
     fullReview,
     view:'plan',connected:!!cli,disk:!!file.disk,folder,
     factory:workflowBody(file.source)===workflowBody(factory),
     runnable:!!model.runnable,hasSteps:!!model.hasSteps,
     errors:model.issues.filter(d=>d.error).map(d=>({file:d.file||'',line:d.line||0,message:d.message,hint:d.hint||'',error:true})),
-    steps:steps.map(n=>({text:n.text||'',kind:title(n.kind),looks:n.source.looks.includes('edit')?' · Can edit files':'',work:n.source.work||''}))
+    steps:steps.map(n=>{
+      const row={text:n.text||'',kind:title(n.kind),looks:'',work:n.source.work||''}
+      if (agents.includes(n.kind)) {
+        const {model,writable}=agentOptions(n.source.looks)
+        row.looks=(model?' · '+model:'')+(writable?' · Can edit files':' · Read only')
+      }
+      return row
+    })
   }).replace(/<braki-art>(\d+)<\/braki-art>/g,(_,i)=>sprite(steps[i].kind))
   modal(model.runnable?'Run '+fileTitle(file):'Check workflow',content)
 }

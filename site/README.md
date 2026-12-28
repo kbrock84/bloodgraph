@@ -26,8 +26,9 @@ Approval there covers the entire run. Press `q` after the result to return
 to the editor. Only the terminal knows the execution outcome.
 
 **Review a change** needs Git, Codex and Claude Code. **Fix terminal zoom**
-also calls the OpenCode CLI as a Script block. It prepares a proposal without
-applying a patch. Only run these in a trusted checkout with configured
+uses the native `opencode()` step. In **Resize behavior**, set a model or
+keep the configured default. The sample asks for a proposal. To apply a change,
+use [the approval example](../examples/opencode-edit.braki). Only run these in a trusted checkout with configured
 providers. Commands use local privileges. Agent prompts can send project
 data to a provider and incur charges.
 
