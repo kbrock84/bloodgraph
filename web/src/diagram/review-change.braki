@@ -1,0 +1,11 @@
+diagram[Review a change](right)
+// Run only in a trusted Git project. Codex and Claude Code need signed-in CLIs.
+scope = run("Scope", "git status --short")(red)
+risk = gpt("Codex", "Read git diff. Report the highest-risk regression and its file. Do not edit.")(orange)
+design = claude("Claude Code", "Read git diff. Review architectural fit and identify missing test coverage. Do not edit.")(purple)
+stats = run("Change size", "git diff --stat")(teal)
+check = run("Whitespace", "git diff --check")(red)
+
+{scope} > {risk} > {check}
+{scope} > {design} > {check}
+{scope} > {stats} > {check}

@@ -20,8 +20,8 @@ test('a project with many diagrams keeps file names as text when the view grows'
 test('a disk file omits the copy and delete commands for browser drafts', () => {
   const menu = disk => render('menu', { view: 'file', connected: true, disk })
   assert.match(menu(false), /Delete draft/)
-  assert.match(menu(false), /Save copy to CLI/)
-  assert.doesNotMatch(menu(true), /Delete draft|Save copy to CLI/)
+  assert.match(menu(false), /Save to project/)
+  assert.doesNotMatch(menu(true), /Delete draft|Save to project/)
 })
 
 test('an invalid payload cannot be mistaken for a valid empty view', () => {

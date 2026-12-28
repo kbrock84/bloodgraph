@@ -1,0 +1,11 @@
+diagram[Workspace check](right)
+// An offline first run. No accounts required and no files changed.
+root = run("Working folder", "pwd")(red)
+os = run("Operating system", "uname -s")(orange)
+arch = run("Architecture", "uname -m")(purple)
+clock = run("UTC clock", "date -u")(teal)
+finish = run("Join checks", "echo Ready")(red)
+
+{root} > {os} > {finish}
+{root} > {arch} > {finish}
+{root} > {clock} > {finish}

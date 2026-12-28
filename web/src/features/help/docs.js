@@ -217,36 +217,20 @@ Use the title menu to embed a second drawing in the same workspace. That writes 
   'Storage and agents': `## Browser drafts
 Braki saves edits to IndexedDB in this browser profile. No sign-in or cloud upload is involved. Private windows and clearing site data can erase drafts. Export a .braki file to keep a portable copy. Import opens an independent draft. Files with the same name get a numbered copy.
 
-## Work on disk
-Open a terminal in your project folder. ${previewOrigin ? 'For this local preview, set ¦BRAKI_EDITOR_ORIGIN¦ to ¦' + previewOrigin + '¦ in that terminal first. ' : ''}With the released Rust CLI, open a connected tab by running
+## Pair with your project
+In Ubuntu or WSL, enter a trusted project folder. Put the Bloodgraph and Neoblood builds on PATH. ${previewOrigin ? 'For this preview set ¦BRAKI_EDITOR_ORIGIN¦ to ¦' + previewOrigin + '¦ in your terminal.' : ''}
 
 ~~~sh
-braki edit
+bloodgraph edit --neoblood --no-open
 ~~~
 
-With the Blood build, use ¦braki edit --browser¦. Add ¦--browser¦ after ¦edit¦ in each example below if your ¦braki --help¦ lists that flag.
+Choose **Connect Neoblood** and paste the private link. If your browser asks, allow local network access. You can also omit ¦--no-open¦ to open a new paired tab. Keep this link private. Studio can read and write .braki files in the project root, .braki/ and diagrams/. Give the command a folder argument to share just that folder. Use ¦--discover¦ to include subfolders.
 
-Leave the terminal open. It keeps the folder connected until you press **Ctrl+C**. Use another terminal for other commands. Allow local network access if the browser asks. A connected tab can read and save .braki files in the connected folders and request runs. Workflows start in the folder you connected.
+## Save a draft
+Choose **Run**, then **Save to project**. Edits to project files save automatically. Closing the browser tab leaves the bridge running. Quit Neoblood and press Ctrl+C in the launch terminal to end access.
 
-## Choose your folders
-¦braki edit¦ lists diagrams directly in the project root, ¦.braki/¦ and ¦diagrams/¦. Expand a folder in the sidebar to see its files. **New diagram** defaults to ¦.braki/¦, created on first save. Use **Save in** to choose a different location. Existing files stay where they are.
-
-Use ¦braki edit .¦ for just the current folder or ¦braki edit diagrams¦ for just that folder.
-
-Use ¦braki edit --discover¦ to scan subfolders too. This skips linked folders, hidden folders except ¦.braki/¦ and common dependency and build folders. It includes diagrams ignored by Git. Known folders update automatically. Choose **Rescan** to find new folders. Scans cover up to 4,096 subfolders and 16 levels. If the scan is partial, connect a smaller folder with ¦braki edit docs --discover¦. Relative links can embed drawings in the same folder or a subfolder.
-
-To stay in this tab, run ¦braki edit --no-open¦ (Rust) or ¦braki edit --browser --no-open¦ (Blood) and paste the private link into **Connect CLI**. Keep the link secret. The terminal prints a separate link for each live run with this option.
-
-## Check your CLI
-Run ¦braki --help¦ and look for ¦edit¦. If you see “can't read edit”, an older CLI may be treating the command as a filename. In PowerShell, use ¦Get-Command braki -All¦ to see installed copies. To run an executable in the current folder, use ¦.\\braki.exe edit¦.
-
-To build from source, run ¦cargo install --locked --path .¦ in the Braki repository with Rust 1.88 or later. Then return to your diagrams folder.
-
-## Move a browser draft
-Browser drafts and the connected folder appear separately. To move a draft, select it, click the title and choose Save copy to CLI. The original stays in this browser. Open a file in the CLI folder to save edits directly there. Names use letters, numbers, spaces, hyphens, underscores and dots. Files are limited to 512 KiB. Use the CLI directly for custom HTML, images and code templates.
-
-## Hand off to an agent
-Give an agent access to the same folder and a small request such as this one.
+## Work with an agent
+Use a separate terminal to ask an agent to edit a connected file.
 
 ~~~text
 Read braki guide. Edit release-pipeline.braki to add a manual
@@ -255,13 +239,15 @@ braki check release-pipeline.braki and fix any errors.
 ~~~
 
 External edits appear automatically. If a block or connection panel is open, **Changed on disk** lets you finish reading or editing. Close the panel to load the latest version, or use **Apply to copy** to keep your edits in a separate browser draft. If an unsaved change already conflicts with a disk edit, saving pauses. Save your version as a new draft before reloading. The session link stays in this tab's session storage until you disconnect or close the tab.`,
-  'Running workflows': `## Run Software factory
-This example uses Node.js and Claude Haiku through a signed-in Claude CLI. Agent calls use your account and can read files in the working folder. Start ¦braki edit¦ (Rust) or ¦braki edit --browser¦ (Blood) in an empty folder. Open **Software factory**, choose **Run**, then **Save copy to CLI**. Review the commands and prompts on the live page.
+  'Running workflows': `## Start with Workspace check
+The starter graph uses five local commands with no sign-in. Edit a node or switch to **Code**. Click **Run** for the compiled plan. Connect Neoblood and save a project copy. Choose **Agent workspace**. Review the prompts in your terminal. Press **y** then **Enter** to approve each request or **d** to decline. Press **e** to return to the editor, then ¦:q¦ to close it.
 
-Keep the default cap of **30** seconds and approve the canary. The six delays add up to 90 seconds, inside the 100-second delivery budget. Try **60** to exceed the budget and follow the rollback to the incident note. Decline approval to put the change on hold. All deliveries and releases are simulated. Nothing is published.
+## Pick a runner
+Use the agent workspace for short, unconditional sequences of local commands and read-only agents. It displays at most five stages and four siblings per fork. **Review a change** uses Git and the installed Codex and Claude Code CLIs.
 
-## Try a run without an agent
-Open Issue triage, connect the CLI and save a copy to its folder. Click Run, review the steps, then open the local run. Approve the plan in the separate live page and answer the questions there. That page can stop the workflow and display results. Check the terminal for the private live link or missing programs.
+**Fix terminal zoom** turns the homepage scenario into a proposal workflow for a Neoblood checkout. It requires Codex, Claude Code and OpenCode. The OpenCode node runs ¦opencode run --agent plan¦ as a local command. The agent reviews are advisory and the final decision records an answer without applying a patch.
+
+Choose **Full Braki review** for questions, edits, retries, large graphs and conditional branches. Approval covers the entire run. Try **Issue triage** without an agent or **Software factory** with Node.js and a signed-in Claude CLI.
 
 ## Branches and results
 Multiple plain outgoing arrows run in parallel. When paths meet, Braki waits for the incoming work. Outcomes such as ¦ok¦ or ¦failed¦ choose branches. A label describes a wire without changing execution. A plain arrow beside outcomes is the fallback.
@@ -269,7 +255,7 @@ Multiple plain outgoing arrows run in parallel. When paths meet, Braki waits for
 Use ¦\${name}¦ to insert a result into another step. For scripts, ¦\${check.err}¦, ¦\${check.code}¦ and JSON fields such as ¦\${check.owner}¦ are available. Wire results upstream of their consumers. An input can also supply a value without an arrow.
 
 ## Before approving
-Every run requested by the editor asks **Start?** on its own live page, even if you previously approved the plan in the CLI. After you start, remembered approvals for individual commands still apply.
+Inspect the actual commands and prompts in your terminal before approving. Studio cannot approve a request for you.
 
 Prompts go to an installed, signed-in agent. Agents can read beyond the workspace and may send what they read to their provider. Allow editing only when necessary. Editable agents normally work on a separate Git copy made from the last commit.
 

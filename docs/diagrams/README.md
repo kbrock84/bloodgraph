@@ -14,11 +14,19 @@ Select a diagram to open its editable Braki source. Each full-size SVG is also a
 
 ## Interactive demo
 
-The [public Studio replay](https://bloodgraph.dev/#studio) simulates a patch review in the browser. The [site](../../site/) has no connection to a runner or an agent.
+The [homepage replay](https://bloodgraph.dev/) simulates a patch review in the browser. The replay runs in the browser. Open the [workflow editor](https://bloodgraph.dev/studio/) to work with actual .braki files.
 
 [![Cloudflare serves the replay. Three simulated investigations feed a patch, two checks and a local approval decision.](site.braki.svg)](site.braki)
 
 [Full-size SVG](site.braki.svg)
+
+## Workflow editor
+
+[Studio](../../site/) uses two Blood WebAssembly modules to render the interface and compile Braki graphs. Pair a project explicitly to request native execution.
+
+[![Canvas and source share a Blood WASM compiler. Drafts stay in browser storage until copied to a paired project.](studio-web.braki.svg)](studio-web.braki)
+
+[Full-size SVG](studio-web.braki.svg)
 
 ## From brackets to output
 

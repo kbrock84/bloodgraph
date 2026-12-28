@@ -165,6 +165,9 @@ h1 svg {
   color: #c6b4ba;
   padding: 5px;
 }
+.name:hover {
+  color: var(--pink);
+}
 .button {
   display: inline-flex;
   align-items: center;
@@ -409,26 +412,6 @@ footer strong {
 #compact {
   display: none;
 }
-body.studio {
-  padding: 0 1.8vw;
-  max-width: none;
-}
-.studio header,
-.studio .hero,
-.studio footer {
-  display: none;
-}
-.studio .panel {
-  margin: 2.4vh 0 0;
-}
-.studio .board {
-  display: flex;
-  align-items: center;
-  height: calc(95vh - 182px);
-}
-.studio .graph {
-  width: 100%;
-}
 @media (max-width: 1060px) {
   body {
     padding: 0 2.5vw;
@@ -595,9 +578,6 @@ body.studio {
     font: 10px var(--mono);
     margin-top: 5px;
   }
-  .studio .board {
-    height: auto;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   * {
@@ -622,9 +602,6 @@ noscript {
   .bar .controls {
     flex: 1;
     justify-content: flex-end;
-  }
-  .studio .panel {
-    margin: 1vh 0;
   }
 }
 @media (max-width: 460px) {

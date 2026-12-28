@@ -1,6 +1,6 @@
 # Bloodgraph
 
-[Interactive demo](https://bloodgraph.dev/) · [Open Studio](https://bloodgraph.dev/#studio) · [Site source](site/)
+[Interactive demo](https://bloodgraph.dev/) · [Open Studio](https://bloodgraph.dev/studio/) · [Site source](site/)
 
 Diagrams and agent workflows for [Neoblood](https://github.com/kbrock84/neoblood),
 other editors and the terminal. Bloodgraph is a fork of
@@ -56,7 +56,7 @@ retains Braki defaults.
 
 [Open Bloodgraph Studio](https://bloodgraph.dev/studio/) to edit a workflow
 without connecting a terminal. To run it, build Bloodgraph as described
-above. In another checkout, build [Neoblood with Studio review](https://github.com/kbrock84/neoblood/tree/652cabc542e9b3e240e3594f15eaffbbf33c04bc)
+above. In another checkout, build [Neoblood](https://github.com/kbrock84/neoblood#readme)
 with Blood 0.0.22. On Linux or Ubuntu WSL, put both builds on PATH. For example,
 from a folder containing both repositories, after building each one, run
 

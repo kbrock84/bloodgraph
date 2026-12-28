@@ -2,6 +2,9 @@ import {render as bloodView} from './blood.js'
 import { $, $$, icon, button, esc, menu, modal, toast, download, inspectorDelay } from './ui/ui.js'
 import { add, append, byId, compiler, connection, ident, label, named, position, quoted, removeRanges,
   replace, samples as examples, title, view } from './diagram/model.js'
+import zoom from './diagram/fix-zoom.braki?raw'
+import localCheck from './diagram/workspace-check.braki?raw'
+import reviewChange from './diagram/review-change.braki?raw'
 import factory from './diagram/software-factory.braki?raw'
 import { sprite, registerIcons } from './canvas/art/art.js'
 import { canvas } from './canvas/canvas.js'
@@ -33,8 +36,8 @@ import { architecture, flowScope, legacyName, nameSystems } from './features/arc
 import { codebaseDialog, evidence, summary, connections } from './features/architecture/architecture-ui.js'
 import { impactCount } from './features/review/codebase.js'
 
-const starter='software-factory.braki'
-const samples={[starter]:factory,...examples}
+const starter='workspace-check.braki'
+const samples={[starter]:localCheck,'fix-zoom.braki':zoom,'review-change.braki':reviewChange,'software-factory.braki':factory,...examples}
 // Renaming a copy and moving or expanding groups do not change what runs.
 const workflowBody=source=>source.replace(/^diagram\[[^\n]*?\]\(down\)\r?\n/,'')
   .replace(/^\/\/ @(studio|position) .*$/gm,'').trim()
@@ -119,7 +122,7 @@ function theme(dark,save=true) {
     noteInspector?.refreshInk()
   }
 }
-const savedStyle = recall('style')
+const savedStyle = recall('style') || 'neoblood'
 const savedMode = recall('theme') || recall('technical-mode')
 const initial = initialAppearance(savedStyle,savedMode,systemLight.matches)
 document.documentElement.dataset.style = header.style = initial.style
@@ -206,7 +209,7 @@ function tree() {
     .sort((a,b)=>Number(b.name===starter)-Number(a.name===starter))
   header.title = fileTitle(file)
   header.filename = file.name
-  document.title=fileTitle(file)+' · braki'
+  document.title=fileTitle(file)+' · Bloodgraph Studio'
   codeState.filename = file.name
   status()
 }
@@ -629,35 +632,31 @@ function storage() {
       'This draft saves automatically in this browser. Clearing site data will remove it. Export a file for a permanent copy.'))}</p>
     ${file.error?button('recover','copy','Keep as a new browser draft','wide border'):''}
     ${button('download','download','Download .braki','wide border')}
-    ${!file.disk?cli?button('toDisk','terminal','Save copy to CLI','wide border'):button('connect','terminal','Connect CLI','wide border'):''}
+    ${!file.disk?cli?button('toDisk','terminal','Save to project','wide border'):button('connect','terminal','Connect Neoblood','wide border'):''}
     ${button('storageDocs','book','Storage and agents','wide')}`)
 }
 function connectionDialog() {
   if (cli) {
-    modal('Braki CLI',`<p>${online?'Connected to':'Lost connection to'} <strong>${esc(folder)}</strong>. Only .braki files in this folder${navigation.discover?' and discovered subfolders':''} are shared.</p>
-    ${!file.disk?button('toDisk','copy','Save copy to CLI','wide border'):''}
+    modal('Neoblood',`<p>${online?'Connected to':'Lost connection to'} <strong>${esc(folder)}</strong>. Only .braki files in this folder${navigation.discover?' and discovered subfolders':''} are shared.</p>
+    ${!file.disk?button('toDisk','copy','Save to project','wide border'):''}
     ${button('disconnect','plug','Disconnect this tab','wide border')}
     <small>Press Ctrl+C in the terminal to revoke the link for every tab.</small>`)
     return
   }
-  modal('Connect CLI',`<p>Work on local diagrams with your agent and run workflows on this machine.</p>
-    ${previewOrigin ? `<p>For this preview, set <code>BRAKI_EDITOR_ORIGIN</code> to <code>${esc(previewOrigin)}</code> in a new terminal.</p>` : ''}
-    <p>In your project folder, use the command for your CLI.</p>
-    <p>Rust release</p><pre>braki edit</pre>
-    <p>Blood build</p><pre>braki edit --browser</pre>
-    <p>Keep the terminal open. Press Ctrl+C to disconnect.</p>
-    <p>To connect this tab, add <code>--no-open</code> and paste the private link below.</p>
-    <form id="pair"><label>Private link from the terminal<input autofocus type="password" name="link" required autocomplete="off" placeholder="Paste the link here"></label>
-    <small>By default, the editor shares diagrams in the current folder, .braki/ and diagrams/. Runs require separate approval.</small>
+  modal('Connect Neoblood',`<p>From a trusted project, open a private Studio session. Keep the terminal open for workflow review.</p>
+    <pre>${previewOrigin ? 'BRAKI_EDITOR_ORIGIN='+esc(previewOrigin)+' ' : ''}bloodgraph edit --neoblood --no-open</pre>
+    <p>Paste the private link below. Allow local network access if prompted.</p>
+    <form id="pair"><label>Private link<input autofocus type="password" name="link" required autocomplete="off" placeholder="Paste the link from your terminal"></label>
+    <small>Studio can read and save .braki files in this folder, .braki/ and diagrams/. Approve commands in your terminal. Ctrl+C disconnects the bridge after you quit Neoblood.</small>
     <div class="formError"></div>
-    <footer><button type="button" data-action="storageDocs">Setup guide</button><button class="primary">Connect</button></footer></form>`)
+    <footer><a href="https://github.com/kbrock84/bloodgraph/tree/b446a76c3ca55e021d876a2d5f9afccd034addbc#studio" target="_blank" rel="noreferrer">Setup guide ↗</a><button class="primary">Connect</button></footer></form>`)
   $('#pair').onsubmit=async e=>{
     e.preventDefault()
     const link=e.target.elements.link.value
     try {
       await pair(link,false)
       dialog.close()
-      if (!file.disk) storage()
+      if (!file.disk) run()
     } catch (err) {e.target.querySelector('.formError').textContent=err.message}
   }
 }
@@ -668,6 +667,7 @@ function projectFolders(data) {
 }
 async function pair(link,open) {
   const session=bridge(link), data=await session.list([],true)
+  if (!data.neoblood) throw Error('Use the private link from bloodgraph edit --neoblood.')
   cli=session; folder=data.folder; online=true
   navigation.discover=!!data.discover
   projectFolders(data)
@@ -688,7 +688,7 @@ async function poll(rescan=false) {
     if (session!==cli) return
     projectFolders(data)
     online=true
-    if (running&&!data.running) toast(data.result?'Workflow finished':'Run stopped. Check the CLI terminal for details.',6000)
+    if (running&&!data.running) toast('Neoblood closed. Check the terminal for the run outcome.',5000)
     running=data.running
     let changed=false,refresh=false
     const known=new Map(snapshot.map(f=>[f.name,f.version]))
@@ -741,31 +741,42 @@ async function toDisk() {
   if (f.error) return storage()
   toast('Saved '+f.name+' in '+folder)
 }
+let plan, sending=false
 function run() {
   if (file.pending) return warnPending()
-  if (running) return modal('Workflow in progress','<p>Open the live page to approve, answer questions or stop. Its private link is in your CLI terminal.</p>')
+  if (running || sending) return modal('Neoblood review','<p>Switch to your terminal to review the workflow. Quit Neoblood to send another request.</p>')
+  plan={file,source:file.source,cli}
   const steps=model.nodes.filter(n=>n.source.step)
+  const fullReview=steps.length>20 || steps.some(n=>['ask','input'].includes(n.kind) ||
+    n.source.looks.includes('edit') || n.text.length>24) || model.edges.some(e=>e.outcome)
   const content=bloodView('menu',{
+    fullReview,
     view:'plan',connected:!!cli,disk:!!file.disk,folder,
     factory:workflowBody(file.source)===workflowBody(factory),
     runnable:!!model.runnable,hasSteps:!!model.hasSteps,
     errors:model.issues.filter(d=>d.error).map(d=>({file:d.file||'',line:d.line||0,message:d.message,hint:d.hint||'',error:true})),
-    steps:steps.map(n=>({text:n.text||'',kind:title(n.kind),looks:n.source.looks.join(' '),work:n.source.work||''}))
+    steps:steps.map(n=>({text:n.text||'',kind:title(n.kind),looks:n.source.looks.includes('edit')?' · Can edit files':'',work:n.source.work||''}))
   }).replace(/<braki-art>(\d+)<\/braki-art>/g,(_,i)=>sprite(steps[i].kind))
   modal(model.runnable?'Run '+fileTitle(file):'Check workflow',content)
 }
 
-async function launch() {
-  await saveNow()
-  if (file.pending) return warnPending()
-  if (file.error) return storage()
-  if (!file.disk || !model.runnable) return run()
-  const current=file
-  const {opens}=await cli.run(current.name,current.version)
-  running=true
-  status()
-  if (opens) toast('Check the live page or CLI terminal for the plan.',6000)
-  else modal('Review in the live page','<p>Your CLI is running with --no-open. Follow the private live link in your terminal to approve this run.</p>')
+async function launch(target) {
+  if (running || sending || !cli || !file.disk || !model.runnable) return run()
+  const reviewed=plan
+  sending=true
+  try {
+    await saveNow()
+    if (file.pending) return warnPending()
+    if (file.error) return storage()
+    if (file!==reviewed.file || file.source!==reviewed.source || cli!==reviewed.cli ||
+        file.changes!==file.savedChanges) throw Error('The workflow changed. Review the new plan before sending it.')
+    await cli.run(file.name,file.version,target)
+    if (cli!==reviewed.cli) return
+    running=true
+    status()
+    const keys=target==='tui'?'Review every step. Press Y then Enter to approve the entire run, or N to decline.':'Review the plan. Press y then Enter to approve once, or d to decline.'
+    modal('Review in your terminal',`<p><strong>${esc(file.name)}</strong> was sent to Neoblood.</p><p>${keys}</p><small>Keep the terminal open. Quit Neoblood when finished to send another workflow.</small>`)
+  } finally { sending=false }
 }
 function fileMenu(el) {
   menu(el,bloodView('menu',{view:'file',disk:!!file.disk,connected:!!cli}))
@@ -1044,7 +1055,7 @@ const actions={
   fit:board.fit,in:()=>board.zoom(1.18),out:()=>board.zoom(1/1.18),actual:()=>board.zoom(0),
   docs:()=>docs(),storageDocs:()=>docs('Storage and agents'),runDocs:()=>docs('Running workflows'),
   connect:connectionDialog,disconnect,toDisk,saveRun:async()=>{await toDisk();if(!file.error)run()},
-  run,launch,close:()=>board.graph.pivot?mapMode(false):deselect(),open:()=>openNode(selected.id),remove,
+  run,launch:()=>launch('neoblood'),launchTui:()=>launch('tui'),close:()=>board.graph.pivot?mapMode(false):deselect(),open:()=>openNode(selected.id),remove,
   locate:()=>locate((selected||edge)?.source.line),
   link:()=>{board.setTool('link',selected.id);deselect()},
   issues:()=>goIssue(Math.max(0,model.issues.findIndex(d=>d.error))),
@@ -1121,6 +1132,11 @@ window.onbeforeunload=e=>{
   if (file && files().some(f=>f.changes!==f.savedChanges)) {e.preventDefault();e.returnValue=true}
 }
 async function init() {
+  // The paired CLI accepts one exact origin. Keep drafts on that same origin.
+  if (location.hostname==='www.bloodgraph.dev') {
+    location.replace('https://bloodgraph.dev/studio/'+location.hash)
+    return
+  }
   const link=location.hash.match(/^#connect=(.+)$/)?.[1]
   const review=location.hash.match(/^#review=(.+)$/)?.[1]
   const report=location.hash.match(/^#architecture=(.+)$/)?.[1]
@@ -1136,6 +1152,13 @@ async function init() {
   sidebar.hidden=small()
   if (!browser.files.length) create('untitled.braki','diagram[Untitled]\n')
   else setFile(browser.files.find(f=>f.name===(recall('diagram')||starter)) || browser.files[0])
+  const openExample=location.hash==='#fix-zoom'
+  if (openExample) {
+    const example=browser.files.find(f=>f.name==='fix-zoom.braki')
+    if (example) setFile(example)
+    else create('fix-zoom.braki',zoom)
+    history.replaceState(null,'',location.pathname)
+  }
   let previous
   try {previous=sessionStorage.getItem('cli')}catch{}
   if(report){
@@ -1145,7 +1168,7 @@ async function init() {
     try {openMap(true,await readPatch(await bridge(review).patch()))}
     catch(error){modal('Could not load the patch','<p>'+esc(error.message)+'</p>'+button('changes','folder','Import a patch'))}
   }else if (link || previous) {
-    try {await pair(link||previous,true)} catch (e) {toast(e.message,6000)}
+    try {await pair(link||previous,!openExample)} catch (e) {toast(e.message,6000)}
   }
   if (location.hash==='#docs') docs()
   setInterval(poll,2000)

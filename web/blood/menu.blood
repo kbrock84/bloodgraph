@@ -13,7 +13,7 @@ struct PlanRow { text:str, kind:str, looks:str, work:str }
 @derive(std.Json)
 struct WorkflowPlan {
     disk:bool, connected:bool, factory:bool, folder:str, runnable:bool, hasSteps:bool,
-    errors:Vec<Diagnostic>, steps:Vec<PlanRow>
+    errors:Vec<Diagnostic>, steps:Vec<PlanRow>, fullReview:bool=false
 }
 
 fn menu_render(payload:str)->str fails { InvalidView } {
@@ -27,7 +27,7 @@ fn menu_render(payload:str)->str fails { InvalidView } {
         html.push(action_btn("embed","layers","Embed diagram",""))
         html.push(action_btn("storage","saved","Storage details",""))
         if !state.disk {
-            if state.connected {html.push(action_btn("toDisk","terminal","Save copy to CLI",""))}
+            if state.connected {html.push(action_btn("toDisk","terminal","Save to project",""))}
             html.push(action_btn("delete","trash","Delete draft","danger"))
         }
         return html
@@ -52,22 +52,28 @@ fn menu_render(payload:str)->str fails { InvalidView } {
         html.push(action_btn("runDocs","book","Run guide",""))
         return html
     }
-    let html=if state.disk {"<p>The CLI will open a separate live page for approval in ${esc(state.folder)}.</p>"} else {"<p>Run from a local folder with the Braki CLI. Your browser draft stays here.</p>"}
+    let html=if state.disk {"<p>Review in Neoblood · ${esc(state.folder)}</p>"} else {"<p>Save this browser draft to a connected project to review it in Neoblood.</p>"}
     if state.factory {
         html.push("<p>This example uses Node.js and Claude Haiku. Run in an empty folder. Claude receives the example data and can read local files. The canary replays sample traffic locally. Try a cap of 30 seconds to pass or 60 to roll back.</p>")
     }
     html.push("<div class='plan'>")
     for i in 0..state.steps.len() {
         let row=state.steps[i]
-        html.push("<div class='step'><braki-art>$i</braki-art><div><b>${esc(row.text)}</b><small>${esc(row.kind)} ${esc(row.looks)}</small>")
+        html.push("<div class='step'><braki-art>$i</braki-art><div><b>${esc(row.text)}</b><small>${esc(row.kind)}${esc(row.looks)}</small>")
         if !row.work.is_empty() {html.push("<code>${esc(row.work)}</code>")}
         html.push("</div></div>")
     }
-    html.push("</div><small>Review the complete plan in the live page before starting. Scripts run with your permissions.</small><footer>")
+    html.push("</div><small>Commands run locally with your permissions. Agent prompts may share project contents with providers.</small>")
+    if state.fullReview {html.push("<p>This workflow needs full Braki review in the terminal. Approval covers the whole run.</p>")}
+    else if state.disk {html.push("<p>Use the agent workspace for parallel steps, including approved edits. For decisions or loops, choose full Braki review.</p>")}
+    html.push("<footer>")
     html.push(action_btn("runDocs","book","Run guide",""))
-    if !state.connected {html.push(action_btn("connect","terminal","Connect CLI","primary"))}
-    else if state.disk {html.push(action_btn("launch","play","Open live run","primary"))}
-    else {html.push(action_btn("saveRun","copy","Save copy to CLI","primary"))}
+    if !state.connected {html.push(action_btn("connect","terminal","Connect Neoblood","primary"))}
+    else if state.disk {
+        html.push(action_btn("launchTui","terminal","Full Braki review",if state.fullReview {"primary"} else {"border"}))
+        if !state.fullReview {html.push(action_btn("launch","play","Agent workspace","primary"))}
+    }
+    else {html.push(action_btn("saveRun","copy","Save to project","primary"))}
     html.push("</footer>")
     html
 }
