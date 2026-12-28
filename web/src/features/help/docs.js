@@ -67,7 +67,7 @@ To start from an existing flow, select a block and choose **Upstream** or **Down
 Open **Codebase map** and choose **Explore Braki** to try an investigation of this editor. Choose **Architecture overview** for the system’s purpose, responsibilities, open questions and flows. Select **Run an AI step** to follow a request across process boundaries. **Validate a diagram** opens the two components inside the editor.
 
 ## Generate a report
-Run these commands at the repository root. The first prints the instructions. The second asks before starting an installed agent. Choose ¦gpt¦ for Codex, ¦claude¦ or ¦grok¦.
+Run these commands at the repository root. The first prints the instructions. The second asks before starting an installed agent. Choose ¦gpt¦ for Codex, ¦claude¦, ¦grok¦ or ¦opencode¦.
 
 ~~~sh
 braki architecture . --agent gpt --plan
@@ -243,11 +243,14 @@ External edits appear automatically. If a block or connection panel is open, **C
 The starter graph uses five local commands with no sign-in. Edit a node or switch to **Code**. Click **Run** for the compiled plan. Connect Neoblood and save a project copy. Choose **Agent workspace**. Review the prompts in your terminal. Press **y** then **Enter** to approve each request or **d** to decline. Press **e** to return to the editor, then ¦:q¦ to close it.
 
 ## Pick a runner
-Use the agent workspace for short, unconditional sequences of local commands and read-only agents. It displays at most five stages and four siblings per fork. **Review a change** uses Git and the installed Codex and Claude Code CLIs.
+Use the agent workspace for short, unconditional sequences of local commands and agent steps. Approve edits in Neoblood to work in a separate Git worktree. It displays at most five stages and four siblings per fork. **Review a change** uses Git and the installed Codex and Claude Code CLIs.
 
-**Fix terminal zoom** turns the homepage scenario into a proposal workflow for a Neoblood checkout. It requires Codex, Claude Code and OpenCode. The OpenCode node runs ¦opencode run --agent plan¦ as a local command. The agent reviews are advisory and the final decision records an answer without applying a patch.
+**Fix terminal zoom** turns the homepage scenario into a proposal workflow for a Neoblood checkout. It requires Codex, Claude Code and OpenCode. Open the **Resize behavior** block to choose the OpenCode model and file permissions. The agent reviews are advisory and the final decision records an answer without applying a patch.
 
-Choose **Full Braki review** for questions, edits, retries, large graphs and conditional branches. Approval covers the entire run. Try **Issue triage** without an agent or **Software factory** with Node.js and a signed-in Claude CLI.
+Choose **Full Braki review** for questions, retries, large graphs and conditional branches. Approval covers the entire run. Try **Issue triage** without an agent or **Software factory** with Node.js and a signed-in Claude CLI.
+
+## Choose a model and file access
+Open the properties of an agent block and choose OpenCode, Claude, Codex, Grok or the default AI agent. Leave **Model** empty for the configured default or enter a model ID. OpenCode v2 accepts IDs from ¦opencode models¦. Enable **Allow agent to edit files** for individual steps and choose **Apply**. A plan and a review can stay read-only while the implementation step writes files.
 
 ## Branches and results
 Multiple plain outgoing arrows run in parallel. When paths meet, Braki waits for the incoming work. Outcomes such as ¦ok¦ or ¦failed¦ choose branches. A label describes a wire without changing execution. A plain arrow beside outcomes is the fallback.

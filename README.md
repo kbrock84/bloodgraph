@@ -437,7 +437,10 @@ The first only needs one of the agents. The ticket example needs all three, and 
 
 <img src="examples/ticket.svg" alt="An agent workflow that investigates, fixes, tests and reviews" height="620">
 
-It uses the command lines you already have and are signed in to: `claude`, `codex` and `grok`. [The guide](docs/guide.md#steps-that-run) covers the steps, and what a script can return.
+Use the installed `claude`, `codex`, `grok` and `opencode` (v2) CLIs. Each agent
+step can [choose its model and edit permission](docs/guide.md#opencode).
+Try [parallel review](examples/opencode.braki) or [plan, approve and edit](examples/opencode-edit.braki).
+Preview the latter with `bloodgraph run examples/opencode-edit.braki --plan`.
 
 ### Watch it live
 

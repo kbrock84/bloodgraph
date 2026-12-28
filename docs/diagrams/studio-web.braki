@@ -1,17 +1,18 @@
 diagram[Bloodgraph Studio   /   Workflow editor](down dark)
 canvas = [Canvas | Blocks and connections](round red 228x74)
-shell = [Blood UI WASM | Panels and inspectors](round purple 230x74)
+shell = [Blood UI WASM | Model and edit scope](round purple 230x74)
 code = [Code | Direct source editing](round red 228x74)
 doc = file[Braki document | Undo and redo](round red 230x74)
 local = db[Browser drafts | IndexedDB](round purple 228x74)
 wasm = [Braki WASM | Diagnostics and plan](round teal 228x74)
 bridge = [Local pairing | Versioned project files](round teal 230x74)
 review = terminal[Neoblood | Terminal approval](round red 230x74)
+agent = ai[Agent step | OpenCode and others](round purple 230x74)
 grid(gap 62x74) {
   {canvas}, {shell}, {code}
   {local}, {doc}, {wasm}
   ., {bridge}, .
-  ., {review}, .
+  ., {review}, {agent}
 }
 {shell} > {canvas}
 {shell} > {code}
@@ -21,3 +22,4 @@ grid(gap 62x74) {
 {doc} > {wasm}
 {doc} -Save copy> {bridge}
 {bridge} -Review> {review}
+{review} -Approve> {agent}

@@ -106,7 +106,7 @@ class Workspace(unittest.TestCase):
         self.env.pop("BRAKI_EDITOR_ORIGIN", None)
         shutil.copy(FIXTURES / "agent.cjs", self.bin)
         (self.bin / "show.cjs").write_text("console.log(JSON.stringify(process.argv.slice(2)))")
-        for kind in ("claude", "codex", "grok", "show"):
+        for kind in ("claude", "codex", "grok", "opencode", "show"):
             script, arg = ("show.cjs", "") if kind == "show" else ("agent.cjs", kind)
             stub = self.bin / kind
             if os.name == "nt":
@@ -160,6 +160,30 @@ class Workflows(Workspace):
             while time.monotonic() < until:
                 os.kill(int(pid.read_text()), 0)
                 time.sleep(.02)
+
+    def test_opencode(self):
+        self.init_repo()
+        self.flow('''a = prompt("Review", "REVIEW files")(model localdev/tiny)
+b = opencode("Revise", "WRITE ${a}")(can edit, model localdev/build)
+{a:not yet} > {b}
+{a:good} > [Done]''', "--agent", "opencode", "--json")
+        plan, build = self.calls()
+        common = ["run", "--standalone", "--format", "json", "--agent"]
+        self.assertEqual(plan["args"], common + ["plan", "--model", "localdev/tiny"])
+        self.assertEqual(build["args"], common + ["build", "--model", "localdev/build"])
+        self.assertEqual(build["prompt"], "WRITE round 1")
+        self.assertFalse((self.work / "made.txt").exists())
+
+    def test_opencode_edit_example(self):
+        source = (ROOT / "examples/opencode-edit.braki").read_text()
+        self.init_repo()
+        for choice, modes in (("no", ["plan"]), ("yes", ["plan", "build", "plan"])):
+            with self.subTest(approve=choice):
+                before = len(self.calls())
+                self.flow(source, "--set", "request=Add a test", "--set", "approve=" + choice)
+                calls = self.calls()[before:]
+                self.assertEqual([c["args"][-1] for c in calls], modes)
+                self.assertTrue(all(c["kind"] == "opencode" for c in calls))
 
     def test_ticket_example(self):
         # Exercise the real workflow in a fresh worktree without generated files.
