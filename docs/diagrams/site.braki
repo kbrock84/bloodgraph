@@ -1,0 +1,24 @@
+diagram[Bloodgraph   /   Interactive demo](down dark)
+host = [Cloudflare | Static assets at bloodgraph.dev](round teal 268x76)
+page = [Browser | Local replay of fix-zoom.braki](round red 268x76)
+codex = [Codex | Trace geometry](round purple 226x72)
+claude = [Claude Code | Review input](round purple 226x72)
+opencode = [OpenCode | Replay resize](round purple 226x72)
+patch = [Build patch | Join simulated findings](round red 268x76)
+frames = [Frame tests | Terminal replay](round teal 226x72)
+inputs = [Input tests | Split replies](round teal 226x72)
+choice = [Approve or decline | Only the page state changes](round red 268x76)
+grid(gap 54x58) {
+    ., {host}, .
+    ., {page}, .
+    {codex}, {claude}, {opencode}
+    ., {patch}, .
+    {frames}, ., {inputs}
+    ., {choice}, .
+}
+{host} > {page}
+{page} > {codex} > {patch}
+{page} > {claude} > {patch}
+{page} > {opencode} > {patch}
+{patch} > {frames} > {choice}
+{patch} > {inputs} > {choice}

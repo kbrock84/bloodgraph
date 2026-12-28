@@ -12,6 +12,14 @@ Select a diagram to open its editable Braki source. Each full-size SVG is also a
 
 [![Neoblood and standalone clients use the same Braki library.](bloodgraph.braki.svg)](bloodgraph.braki)
 
+## Interactive demo
+
+The [public Studio replay](https://bloodgraph.dev/#studio) simulates a patch review in the browser. The [site](../../site/) has no connection to a runner or an agent.
+
+[![Cloudflare serves the replay. Three simulated investigations feed a patch, two checks and a local approval decision.](site.braki.svg)](site.braki)
+
+[Full-size SVG](site.braki.svg)
+
 ## From brackets to output
 
 The Blood library receives file contents from its caller. Rendering, workflow validation and actual execution have separate entry points. The [Blood package](../../blood/README.md) describes the split.
