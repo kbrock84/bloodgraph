@@ -21,29 +21,45 @@ priv fn read_request(fd:std.os.Fd,host:str)->Option<Request> needs {std.sys.Net,
     .Some(move req)
 }
 
-priv fn cli_spawn(root:str,file:str,open:bool)->std.sys.IoChild needs {std.sys.Host} fails {std.sys.IoError} {
-    let cmd=std.sys.command(std.sys.Process.self_path()?)
+priv fn cli_spawn(root:str,file:str,open:bool,editor:str,mode:str)->std.sys.IoChild needs {std.sys.Host} fails {std.sys.IoError} {
+    let cmd=std.sys.command(if editor=="" {std.sys.Process.self_path()?} else {editor.clone()})
     std.sys.in_dir(mut cmd,root)
-    std.sys.arg(mut cmd,"run")
-    std.sys.arg(mut cmd,file)
-    std.sys.arg(mut cmd,"--from-editor")
-    if !open {std.sys.arg(mut cmd,"--no-open")}
     let opt=std.sys.SpawnOptions.piped()
-    opt.stdin=.Null
+    if editor=="" {
+        std.sys.arg(mut cmd,"run")
+        std.sys.arg(mut cmd,file)
+        std.sys.arg(mut cmd,"--from-editor")
+        if !open {std.sys.arg(mut cmd,"--no-open")}
+        opt.stdin=.Null
+    } else {
+        // Only the local terminal can approve a workflow. Never pass browser flags.
+        std.sys.arg(mut cmd,if mode=="tui" {"--workflow-tui"} else {"--workflow"})
+        std.sys.arg(mut cmd,file)
+        // The editor must stay in the terminal's foreground process group.
+        opt.own_group=false
+        opt.stdin=.Inherit
+    }
     opt.stdout=.Inherit
     opt.stderr=.Inherit
     std.sys.spawn_io(cmd,opt)?
 }
 
 priv fn editor_loop(kind:str,mut p:Project,open:bool,payload:str)->u8 needs {std.sys.Host} {
-    let site=site_url()
+    let editor=if p.neoblood {
+        if !std.sys.Stdio.is_tty(0) || !std.sys.Stdio.is_tty(1) {return cli_error("Neoblood review needs a terminal")}
+        std.sys.which("neoblood",.AllowScripts) ?? return cli_error("install neoblood on PATH first")
+    } else {""}
+    let site=if p.neoblood && !std.sys.Env.var("BRAKI_EDITOR_ORIGIN").is_some() {
+        "https://bloodgraph.dev"
+    } else {site_url()}
     if site=="" {return cli_error("BRAKI_EDITOR_ORIGIN must be http://127.0.0.1:<port>")}
     let listener=listen_cli() ?? return cli_error("can't open local listener")
     defer {std.sys.Net.close_quiet(move listener)}
     let port=std.sys.Net.local_port(listener) ?? return 2
     let host="127.0.0.1:$port"
     let key=cli_hex(std.sys.Random.bytes(32) ?? return cli_error("cannot create session"))
-    let address="$site/#${kind}=$port.$key"
+    let page=if p.neoblood {"/studio/"} else {"/"}
+    let address="$site${page}#${kind}=$port.$key"
     let snapshot=kind!="connect"
     if snapshot {
         std.sys.Stdio.eprintln("Allowing $site to read the $kind snapshot once. Keep this link private:\n$address")
@@ -51,6 +67,7 @@ priv fn editor_loop(kind:str,mut p:Project,open:bool,payload:str)->u8 needs {std
         std.sys.Stdio.eprintln("Allowing $site to read and save .braki files in ${p.root} and request live runs.")
         std.sys.Stdio.eprintln("Keep this Connect CLI link private.\n$address\nConnected folder available. Keep this terminal open. Ctrl+C disconnects.")
     }
+    if p.neoblood {std.sys.Stdio.eprintln("Review requests open in Neoblood here. Quit Neoblood to accept a new request.")}
     if open {open_page(address,page_launcher())}
     let cors="Access-Control-Allow-Origin: $site\r\nAccess-Control-Allow-Headers: X-Braki-Key, Content-Type\r\nAccess-Control-Allow-Methods: POST\r\nAccess-Control-Max-Age: 300\r\n"
     let mime="application/json"
@@ -80,7 +97,7 @@ priv fn editor_loop(kind:str,mut p:Project,open:bool,payload:str)->u8 needs {std
         match move running {
             .Some(child) => {
                 if (child.try_wait() ?? .None) is .Some(status) {
-                    result=if status is .Code {code:0} {"true"} else {"false"}
+                    result=if p.neoblood {"null"} else if status is .Code {code:0} {"true"} else {"false"}
                     std.sys.IoChild.wait(move child) ?? .Unknown
                     running=.None
                 } else {running=.Some(move child)}
@@ -106,7 +123,13 @@ priv fn editor_loop(kind:str,mut p:Project,open:bool,payload:str)->u8 needs {std
         } else if req.path=="/run" && file!="" && !running.is_some() {
             let check=project_read(file) ?? {send_reply(conn,"409 Conflict",mime,cors,"{}");continue}
             if file_version(check)==version {
-                let child=cli_spawn(p.root,file,open) ?? {send_reply(conn,"409 Conflict",mime,cors,"{}");continue}
+                let mode=cli_field(req.body,"target")
+                if (p.neoblood && mode!="neoblood" && mode!="tui") || (!p.neoblood && mode!="") {
+                    send_reply(conn,"409 Conflict",mime,cors,"{\"error\":\"Reconnect with bloodgraph edit --neoblood\"}")
+                    continue
+                }
+                let path=if p.neoblood {cli_field(req.body,"name")} else {file.clone()}
+                let child=cli_spawn(p.root,path,open,editor,mode) ?? {send_reply(conn,"409 Conflict",mime,cors,"{}");continue}
                 if move running is .Some(old) {std.sys.IoChild.abort(move old)}
                 running=.Some(move child)
                 send_reply(conn,"200 OK",mime,cors,"{\"running\":true,\"opens\":$open}")
@@ -126,10 +149,10 @@ priv fn page_launcher()->str needs {std.sys.Env,std.sys.Fs} {
     }
     std.sys.which("xdg-open",.BinaryOnly) ?? "open"
 }
-pub fn serve_editor(folder:str,discover:bool,open:bool)->u8 needs {std.sys.Host} {
+pub fn serve_editor(folder:str,discover:bool,open:bool,neoblood:bool)->u8 needs {std.sys.Host} {
     let root=std.sys.Fs.resolve(if folder=="" {"."} else {folder}) ?? return cli_error("choose a folder for ${cli_program()} edit")
     if !cli_dir(root) {return cli_error("choose a folder for ${cli_program()} edit")}
-    let p=Project {root,discover:discover || folder=="",recursive:discover}
+    let p=Project {root,neoblood,discover:discover || folder=="",recursive:discover}
     scan_project(mut p)
     editor_loop("connect",mut p,open,"")
 }

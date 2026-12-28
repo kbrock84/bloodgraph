@@ -8,6 +8,7 @@ pub struct Arguments {
     pub root:str=""
     pub context:str=""
     pub discover:bool=false, pub plain:bool=false, pub browser:bool=false
+    pub neoblood:bool=false
     pub allow_code:bool=false
     pub safe:bool=false
     pub settings:Settings=Settings {}
@@ -61,6 +62,7 @@ priv fn flag(mut a:Arguments, option:str)->bool {
         "--allow-code" => a.allow_code=true,
         "--safe" => a.safe=true,
         "--plain" => a.plain=true,
+        "--neoblood" => a.neoblood=true,
         "--browser" => a.browser=true,
         "--tui" => a.settings.tui=true,
         "--stream" => {a.settings.tui=true; a.settings.codex_stream=true},
@@ -112,6 +114,9 @@ pub fn arguments(args:Vec<str>)->Arguments fails { Usage } {
 
 pub fn validate_cli(a:Arguments)->str {
     let cmd=if a.words.is_empty() {""} else {a.words[0]}
+    if a.neoblood && (cmd!="edit" || a.browser || a.settings.yes || !a.settings.allow.is_empty()) {
+        return "use bloodgraph edit --neoblood without --browser or automatic approvals"
+    }
     if a.browser && cmd!="edit" {return "--browser is only for ${cli_program()} edit"}
     if a.plain && cmd!="view" {return "--plain is only for ${cli_program()} view"}
     if cmd=="view" && (a.allow_code || a.output!="" || a.format!="") {return "view draws in the terminal without code templates or output files"}

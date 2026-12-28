@@ -95,7 +95,7 @@ priv fn dispatch(a:Arguments)->u8 needs { std.sys.Host, std.os.Libc, TuiWin, std
                 return process_file(a,arg,false,false)
             },
             "edit" => {
-                if a.browser {return serve_editor(arg,a.discover,a.settings.open)}
+                if a.browser || a.neoblood {return serve_editor(arg,a.discover,a.settings.open,a.neoblood)}
                 if !a.settings.open || !std.sys.Stdio.is_tty(0) || !std.sys.Stdio.is_tty(1) {
                     return cli_error("${cli_program()} edit needs an interactive terminal. Use ${cli_program()} edit --browser to connect braki.dev")
                 }

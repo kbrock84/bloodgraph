@@ -10,6 +10,7 @@ braki - diagrams from brackets
   braki edit                   build diagrams in the terminal
   braki edit <file.braki>      open or create a diagram on disk
   braki edit <folder>          choose a diagram in that folder
+      --neoblood               pair Bloodgraph Studio with this terminal for Neoblood review
       --browser                connect the folder to braki.dev instead
       --discover               include diagrams recursively under the chosen folder
   braki review <patch>         open a change graph from a patch, e.g. git diff | braki review -

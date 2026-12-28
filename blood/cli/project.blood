@@ -31,6 +31,7 @@ pub struct Project {
     pub dirs:Vec<str> = []
     pub recursive:bool=false
     pub discover:bool=false
+    pub neoblood:bool=false
     pub limited:bool=false
     pub save_folder:str=".braki"
 }
@@ -179,5 +180,5 @@ pub fn project_files(p:Project,body:str,running:bool,result:str)->str needs {std
     }
     let save=if p.discover {std.json.encode(p.save_folder)} else {"null"}
     let list=std.text.join(files,",")
-    "{\"folder\":${std.json.encode(folder)},\"files\":[$list],\"saveFolder\":$save,\"limited\":${p.limited},\"recursive\":${p.recursive},\"discover\":${p.discover},\"running\":$running,\"result\":$result}"
+    "{\"folder\":${std.json.encode(folder)},\"files\":[$list],\"saveFolder\":$save,\"limited\":${p.limited},\"recursive\":${p.recursive},\"discover\":${p.discover},\"neoblood\":${p.neoblood},\"running\":$running,\"result\":$result}"
 }
