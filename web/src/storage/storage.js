@@ -45,6 +45,16 @@ export function unique(name, files) {
   return result
 }
 
+// The first Studio release seeded IndexedDB with a Script for OpenCode.
+// Substitute the native example in memory only for the exact untouched starter.
+export function browserDraft({name,source,version},samples) {
+  if (name==='fix-zoom.braki' && version===1 && samples[name] && source!==samples[name]) {
+    const previous=samples[name].replace(/^resize = opencode\(.*$/m,`resize = run("OpenCode", "opencode run --agent plan 'Inspect src/terminal for resize behavior. Suggest one reproduction without editing files.'")(teal)`)
+    if (source===previous) source=samples[name]
+  }
+  return draft(name,source,version)
+}
+
 export async function openDrafts(samples) {
   return new Promise((resolve,reject)=>{
     const request = indexedDB.open('braki',1)
@@ -58,7 +68,7 @@ export async function openDrafts(samples) {
       const list = db.transaction('diagrams').objectStore('diagrams').getAll()
       list.onerror = () => reject(list.error)
       list.onsuccess = () => resolve({
-        files:list.result.map(f=>draft(f.name,f.source,f.version)),
+        files:list.result.map(f=>browserDraft(f,samples)),
         write(name,source,version) {
           return new Promise((done,fail)=>{
             const tx = db.transaction('diagrams','readwrite')
