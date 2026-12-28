@@ -16,7 +16,7 @@ from a shell.
 
 ## Try Bloodgraph
 
-Build in Linux or WSL with Blood 0.0.20, Clang, LLD, Make and Node 22.12+.
+Build in Linux or WSL with Blood 0.0.25, Clang, LLD, Make and Node 22.12+.
 Run these commands from the repository root.
 
 ```sh
@@ -146,24 +146,7 @@ grid {
 
 ## Use it
 
-Braki is one small program. The language and library may change during the beta. To install the current source with [Rust](https://rustup.rs) 1.88 or newer, run `cargo install --git https://github.com/kbrock84/braki --locked`.
-
-Once the beta is published, install the prebuilt CLI from npm:
-
-```sh
-npm install -g "@braki/cli@beta"
-braki --version
-```
-
-Or install the published crate with Cargo:
-
-```sh
-cargo install braki --version 0.1.0-beta.1 --locked
-```
-
-The examples below are in [this repository](examples), so clone it to follow along.
-
-These terminal features require the [Blood CLI build](blood/README.md). Add `target/blood` to your PATH for this session.
+Follow the [Bloodgraph build](#try-bloodgraph) above. Add `target/bloodgraph/bin` to your PATH to use the local `braki` compatibility name in these examples.
 
 Explore a diagram with `braki view examples/checkout.braki` in a terminal.
 Use the arrows or Tab to move, Enter to open a group, Esc to return, and
@@ -257,12 +240,7 @@ The flag also works with a named diagram. It cannot be combined with HTML, `--al
 and 1,024 arrows before merging duplicates. For untrusted input, also set a time
 limit and an output size limit on the process. A small source can produce a large image.
 
-It's a Rust library too:
-
-```rust
-let result = braki::render("[a] -hello> [b]", &braki::Options::default());
-println!("{}", result.output.unwrap());
-```
+The [Blood library](blood/braki) accepts source text and in-memory files from its caller.
 
 ## Edit visually
 
@@ -270,7 +248,6 @@ Open [braki.dev](https://braki.dev/) and choose a sample or start a blank diagra
 
 Browser drafts save in IndexedDB. Export the `.braki` source to keep a portable copy.
 
-With the released Rust CLI, run `braki edit` to connect this folder to [braki.dev](https://braki.dev/).
 With the [Blood CLI](blood/README.md), `braki edit` opens the terminal builder. Choose a file, press `Ctrl-N` to create one,
 or go straight to `braki edit diagrams/checkout.braki`. Space opens graph actions.
 
@@ -302,22 +279,22 @@ keeps notes in place.
 
 In the Blood CLI, run `braki edit --browser` to open a connected tab on [braki.dev](https://braki.dev/).
 Keep the terminal open while editing. Press Ctrl+C to disconnect.
-Both builds support these folder choices. Add `--browser` only when connecting the Blood CLI to the site.
+These folder choices apply to the browser bridge.
 
 | Command | What the editor lists |
 | --- | --- |
-| `braki edit` | Diagrams directly in the current folder, `.braki/` and `diagrams/` |
-| `braki edit .` | Only the current folder |
-| `braki edit diagrams` | Only the named folder |
-| `braki edit --discover` | Diagrams throughout the project |
-| `braki edit docs --discover` | Diagrams throughout the named subtree |
+| `braki edit --browser` | Diagrams directly in the current folder, `.braki/` and `diagrams/` |
+| `braki edit --browser .` | Only the current folder |
+| `braki edit --browser diagrams` | Only the named folder |
+| `braki edit --browser --discover` | Diagrams throughout the project |
+| `braki edit --browser docs --discover` | Diagrams throughout the named subtree |
 
 In the browser, project mode groups files by folder. **New diagram** suggests `.braki/` and lets you pick another listed folder or a browser draft. The first save there creates `.braki/`. Existing files stay in place. Workflows run from the connected root. Embed files in the same folder or below it with relative links such as `open("./components/store.braki")`.
 
 Discovery includes Git-ignored diagrams. It skips links, hidden folders except `.braki/`, and common dependency and output folders such as `venv`, `out`, `bin` and `obj`. Share only a trusted tree.
-Recursive scans visit up to 4,096 subfolders and 16 levels on connection or **Rescan**. Narrow a partial scan with `braki edit <folder> --discover`. Known folders refresh automatically.
+Recursive scans visit up to 4,096 subfolders and 16 levels on connection or **Rescan**. Narrow a partial scan with `braki edit --browser <folder> --discover`. Known folders refresh automatically.
 
-To connect an existing tab, run `braki edit --no-open` (Rust) or `braki edit --browser --no-open` (Blood) and paste the private link into **Connect CLI**. Keep the link secret. You can also [run the editor locally](#run-the-site-locally). The editor can read and write regular `.braki` files in connected folders. Choose **Save copy to CLI** to put a browser draft there. If a save conflicts with another edit, keep a copy before reloading. **Run** opens a separate page for review and approval. Code templates stay disabled in the editor.
+To connect an existing tab, run `braki edit --browser --no-open` and paste the private link into **Connect CLI**. Keep the link secret. You can also [run the editor locally](#run-the-site-locally). The editor can read and write regular `.braki` files in connected folders. Choose **Save copy to CLI** to put a browser draft there. If a save conflicts with another edit, keep a copy before reloading. **Run** opens a separate page for review and approval. Code templates stay disabled in the editor.
 
 ### Explore architecture and changes
 
@@ -342,7 +319,7 @@ The [Blood package and native CLI](blood/README.md) share the diagram engine wit
 
 ### Run the site locally
 
-The editor uses Node 22.12+ and [Blood 0.0.20](https://github.com/anomalyco/blood/releases/tag/v0.0.20) with Clang and LLD. On Windows, build the editor inside WSL. See [web setup](web/README.md#local-checks) for details. From the repository root, run
+The editor uses Node 22.12+ and [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25) with Clang and LLD. On Windows, build the editor inside WSL. See [web setup](web/README.md#local-checks) for details. From the repository root, run
 
 ```sh
 (cd blood && blood pkg fetch)
@@ -372,7 +349,7 @@ A diagram can also do what it shows. Steps in `("...")` call agents, run scripts
 ticket      = input("Which ticket?")
 investigate = claude("Investigate", "Investigate ticket ${ticket} and summarize the cause")
 fix         = gpt("Fix it", "Fix only this: ${investigate}")(can edit)
-tests       = run("Run the tests", "cargo test")
+tests       = run("Run the tests", "blood test")
 
 {investigate} > {fix} > {tests}
 {tests:ok} > ask("Ship it?")
@@ -382,9 +359,14 @@ tests       = run("Run the tests", "cargo test")
 ```sh
 braki run examples/first-run.braki --live    # a small one to try first, on a page in your browser
 braki run examples/terminal.braki --tui      # watch a local rehearsal in the terminal
-braki run examples/ticket.braki --plan       # only show what it would do
-braki run examples/ticket.braki              # ask and answer in the terminal
+bloodgraph run examples/ticket.braki --plan   # preview before sending a prompt
 ```
+
+After [building Bloodgraph](#try-bloodgraph), run `bloodgraph run examples/ticket.braki`
+from the repository root. Claude Code, Codex and Grok work in a separate
+Git worktree. The [test script](blood/test.mjs) generates the CLI assets
+there before running the Blood tests. For other projects, replace
+`node blood/test.mjs --bloodgraph` with their test command.
 
 Try the [release rehearsal](examples/terminal.braki) with Node.js installed. It checks
 the runtime and computes a checksum in parallel. It never publishes anything.
@@ -476,13 +458,12 @@ Know what it doesn't do:
 - An agent can be talked into things by what it reads. Keep an `ask` in front of anything you can't undo.
 - Codex is held to its permissions by the operating system. Claude, and Grok on Windows, are held to them only by the tools they're given.
 
-Without anyone there to answer, such as in CI, pass `--yes` for the plan and `--allow "cargo test"` for each script. `--json` prints what happens as JSON lines. Everything the steps said is kept in `~/.braki/runs`.
+Without anyone there to answer, such as in CI, pass `--yes` for the plan and `--allow "blood test"` for each script. `--json` prints what happens as JSON lines. Everything the steps said is kept in `~/.braki/runs`.
 
 ### Braki on GitHub
 
-GitHub Actions runs this workflow with the Blood CLI on Linux and the Rust CLI on Windows and macOS. Tests start in parallel. Linux also verifies the SVG previews, runs the Blood CLI tests and tests the image renderer and editor before benchmarking.
-
-[![Rust and GitHub tests join before platform checks and benchmarks](.github/ci.braki.svg)](.github/ci.braki)
+Run the [local checks](docs/github.md#run-this-repositorys-checks) with the Bloodgraph binary. Publishing stays disabled in this fork.
+[![CLI and GitHub tests join before platform checks and benchmarks](.github/ci.braki.svg)](.github/ci.braki)
 
 [View Braki source](.github/ci.braki) · [Add a diagram to your README or run the checks locally](docs/github.md)
 
@@ -522,25 +503,7 @@ Set the size with `data-size="200x64"` in HTML, `export const size = [200, 64]` 
 
 TSX runs in your own Node.js, with the `react`, `react-dom` and `esbuild` installed next to your diagrams; [examples/package.json](examples/package.json) has all three. Nothing else needs Node.
 
-**In Rust.** New shapes, icons, layouts and color words go in a `Plugin`, passed in `Options`:
-
-```rust
-use braki::{Color, Plugin, Shape, point};
-
-let wedge = Shape {
-    size: |w, h| (w + 60.0, h + 24.0),
-    outline: |w, h| vec![point(0.0, 0.0), point(w, h / 2.0), point(0.0, h)],
-    ..Shape::default()
-};
-let plugin = Plugin {
-    shapes: vec![("wedge".to_string(), wedge)],
-    colors: vec![("brand".to_string(), Color([0x5b, 0x21, 0xb6]))],
-    types: "lambda = (wedge brand)".to_string(),
-    ..Plugin::default()
-};
-```
-
-A layout is a function from sizes to positions, chosen with `diagram(name)`; see `Layout` in [layout.rs](src/layout.rs).
+**In Blood.** Provide [Plugin](blood/braki/plugin.blood) explicitly to `compile_custom` and `render_custom` to extend the vocabulary and layout.
 
 ## Opening files safely
 
@@ -548,7 +511,7 @@ A diagram can only open files inside its own folder, or inside `--root`. `.tsx` 
 
 ## Speed
 
-The checkout example takes under a millisecond, and 1,000 connected steps about a tenth of a second. Arrows in very crowded diagrams get a good route instead of the very best one, so that time stays in proportion.
+Run `python3 benches/speed.py` after `make bloodgraph` to check the 14 rendering budgets.
 
 ## Contributing
 
