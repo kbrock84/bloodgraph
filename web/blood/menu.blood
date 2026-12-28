@@ -65,7 +65,7 @@ fn menu_render(payload:str)->str fails { InvalidView } {
     }
     html.push("</div><small>Commands run locally with your permissions. Agent prompts may share project contents with providers.</small>")
     if state.fullReview {html.push("<p>This workflow needs full Braki review in the terminal. Approval covers the whole run.</p>")}
-    else if state.disk {html.push("<p>Use the agent workspace for parallel checks and read-only agents. For decisions, loops or edits, choose full Braki review.</p>")}
+    else if state.disk {html.push("<p>Use the agent workspace for parallel steps, including approved edits. For decisions or loops, choose full Braki review.</p>")}
     html.push("<footer>")
     html.push(action_btn("runDocs","book","Run guide",""))
     if !state.connected {html.push(action_btn("connect","terminal","Connect Neoblood","primary"))}

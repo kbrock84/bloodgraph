@@ -9,7 +9,7 @@ Canvas and Code edit the same document. Unpaired drafts live in IndexedDB.
 
 ## Run from a project
 
-Build the [Bloodgraph connector and Neoblood](https://github.com/kbrock84/bloodgraph/tree/b446a76c3ca55e021d876a2d5f9afccd034addbc#studio).
+Build the [Bloodgraph connector and Neoblood](../README.md#studio).
 From a trusted directory run `bloodgraph edit --neoblood`. Keep the link
 private. For an existing Studio tab, add `--no-open` and paste the link into
 **Connect Neoblood**. Allow local network access if prompted.
@@ -20,7 +20,8 @@ Neoblood, then press `y` followed by Enter to approve or `d` to decline.
 Press `e` and quit the editor with `:q` before requesting another review.
 Stop the waiting bridge with Ctrl+C.
 
-Choose **Full Braki review** for questions, branches, edits or large graphs.
+The agent workspace supports approved edits in a separate Git worktree.
+Choose **Full Braki review** for questions, branches, loops or large graphs.
 Approval there covers the entire run. Press `q` after the result to return
 to the editor. Only the terminal knows the execution outcome.
 
@@ -32,7 +33,7 @@ data to a provider and incur charges.
 
 ## Build and test
 
-Use the [web prerequisites](../web/README.md) with Blood 0.0.20 on PATH.
+Use the [web prerequisites](../web/README.md) with Blood 0.0.25 on PATH.
 From the repository root run
 
 ```sh
