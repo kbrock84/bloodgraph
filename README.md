@@ -359,9 +359,14 @@ tests       = run("Run the tests", "blood test")
 ```sh
 braki run examples/first-run.braki --live    # a small one to try first, on a page in your browser
 braki run examples/terminal.braki --tui      # watch a local rehearsal in the terminal
-braki run examples/ticket.braki --plan       # only show what it would do
-braki run examples/ticket.braki              # ask and answer in the terminal
+bloodgraph run examples/ticket.braki --plan   # preview before sending a prompt
 ```
+
+After [building Bloodgraph](#try-bloodgraph), run `bloodgraph run examples/ticket.braki`
+from the repository root. Claude Code, Codex and Grok work in a separate
+Git worktree. The [test script](blood/test.mjs) generates the CLI assets
+there before running the Blood tests. For other projects, replace
+`node blood/test.mjs --bloodgraph` with their test command.
 
 Try the [release rehearsal](examples/terminal.braki) with Node.js installed. It checks
 the runtime and computes a checksum in parallel. It never publishes anything.
