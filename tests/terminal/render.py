@@ -67,6 +67,13 @@ def check_layer(data, cols=100, rows=28):
 with tempfile.TemporaryDirectory() as home:
     os.environ.update(XDG_CONFIG_HOME=home, BRAKI_HOME=home)
     view = ["view", "examples/checkout.braki"]
+    if subprocess.check_output([cli, "--version"]).startswith(b"bloodgraph "):
+        # Bloodgraph starts with native text over the Neoblood pixel layer.
+        with session(view) as fd:
+            data = frame(fd)
+            assert b"Shopper" in data and bytes.fromhex("0e0d0f") in check_layer(data)
+        # The full-canvas Studio gestures below belong to the Glass theme.
+        subprocess.check_call([cli, "theme", "glass"])
     with session(view) as fd:
         data = frame(fd)
         assert b"Shopper" not in data and b"\x1b[?1003h" in data
