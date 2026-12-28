@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { add, byId, compiler, replace } from '../src/diagram/model.js'
-import { draft, receiveDisk, save, serialize } from '../src/storage/storage.js'
+import { browserDraft, draft, receiveDisk, save, serialize } from '../src/storage/storage.js'
 
 const inspect = await compiler(await readFile(new URL('../dist/braki.wasm', import.meta.url)))
 const hash = text => createHash('sha256').update(text).digest('hex')
@@ -67,4 +67,20 @@ test('a disk update cannot replace unsaved local changes', () => {
   assert.equal(f.pending,null)
   assert.equal(f.version,'v1')
   assert.equal(serialize(f),raw+'d = [Local]\r\n')
+})
+
+test('refresh only the original untouched zoom starter, leaving stored edits alone', async () => {
+  const name='fix-zoom.braki'
+  const current=await readFile(new URL('../src/diagram/'+name, import.meta.url),'utf8')
+  const source=current.replace(/^resize = .*$/m,`resize = run("OpenCode", "opencode run --agent plan 'Inspect src/terminal for resize behavior. Suggest one reproduction without editing files.'")(teal)`)
+  const row={name,source,version:1}
+  const load=values=>browserDraft({...row,...values},{[name]:current})
+  const fresh=load({})
+  assert.match(fresh.source,/resize = opencode\(/)
+  assert.equal(fresh.source,current)
+  assert.equal(fresh.saved,current)
+  assert.equal(fresh.version,1)
+  assert.equal(load({version:2}).source,source)
+  assert.equal(load({name:'copy.braki'}).source,source)
+  assert.equal(load({source:source+'// my notes'}).source,source+'// my notes')
 })
