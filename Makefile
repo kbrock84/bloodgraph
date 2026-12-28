@@ -6,7 +6,7 @@ NEOBLOOD ?= neoblood
 bloodgraph:
 	node blood/assets.mjs --bloodgraph
 	mkdir -p $(BIN)
-	cd blood && blood pkg fetch && blood check && blood --frozen build braki_cli.main -o ../$(BIN)/bloodgraph
+	cd blood && blood pkg fetch && blood check && blood --frozen build braki_cli.main --release -o ../$(BIN)/bloodgraph
 	ln -sfn bloodgraph $(BIN)/braki
 
 demo: bloodgraph
@@ -14,6 +14,8 @@ demo: bloodgraph
 
 test: bloodgraph
 	cd blood && blood --frozen test
+	python3 tests/cli.py $(BIN)/bloodgraph
+	python3 tests/live.py $(BIN)/bloodgraph
 	python3 tests/bloodgraph.py $(BIN)/bloodgraph
 	python3 tests/studio.py $(BIN)/bloodgraph
 	python3 tests/lsp.py $(BIN)/bloodgraph

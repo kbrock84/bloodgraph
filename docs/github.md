@@ -49,7 +49,7 @@ Use `--check` in CI to catch missing or stale images without writing files. Try 
 
 ## Paste a diagram into a pull request
 
-Put [the preview workflow](../.github/workflows/braki-previews.yml) on your default branch. When copying it to another repository, pin the Braki checkout to a reviewed commit that contains the workflow and renderer. GitHub Actions builds the Blood CLI on Linux. There is no service to deploy or API key to configure.
+Put [the preview workflow](../.github/upstream-workflows/braki-previews.yml) on your default branch. When copying it to another repository, pin the Braki checkout to a reviewed commit that contains the workflow and renderer. GitHub Actions builds the Blood CLI on Linux. There is no service to deploy or API key to configure.
 
 On an open PR, a repository owner, member or collaborator can paste this block into the description or a **Conversation** comment and save. The workflow checks the post author's association with the repository before it starts a job with write access.
 
@@ -85,34 +85,20 @@ For agents that can generate a complete image URL, the [local renderer](../previ
 
 ## Run this repository's checks
 
-[GitHub Actions](../.github/workflows/release.yml) prepares each runner and builds the CLI. [The launcher](../.github/ci.mjs) then runs the [workflow shown in the README](../.github/ci.braki) with a fresh approval directory, `--yes` and one exact `--allow` per command. A failed command stops the graph. The launcher checks the JSON events for every required step and groups the logs by step.
-
-All three runners start the Rust and GitHub tests in parallel and finish with benchmarks. Linux runs the graph with the Blood CLI, checks the committed SVGs, runs the Blood unit and CLI integration tests, builds and tests the local image renderer, then installs and tests the editor. Windows and macOS run the graph with the Rust release implementation. Packaging and publishing stay in separate Actions jobs.
-
-To reproduce the full run, use Linux or WSL with Rust, Node 22.12+, Blood 0.0.20, Clang and LLD. Start in a trusted checkout and review the plan and the programs it calls before running the launcher.
+The [local graph](../.github/ci.braki) exercises the Bloodgraph CLI, standalone and attached runs, Studio pairing, rendered examples, editor and performance budgets. Review the graph before executing it in a trusted checkout.
 
 ```sh
+make bloodgraph
 npm --prefix examples ci
-node blood/assets.mjs
-mkdir -p target/blood
-(cd blood && blood pkg fetch && blood check && blood build braki_cli.main -o ../target/blood/braki)
-target/blood/braki run .github/ci.braki --plan
+target/bloodgraph/bin/bloodgraph run .github/ci.braki --plan
 node .github/ci.mjs
 ```
 
-To run the Windows or macOS checks locally, install the example dependencies, run `cargo build --locked`, inspect `cargo run --locked -- run .github/ci.braki --plan`, and run `node .github/ci.mjs`.
-
-Use the same Blood build as Linux CI to refresh the repository previews. The two renderers can choose different coordinates.
-
-```sh
-export BRAKI_BIN="$PWD/target/blood/braki"
-node tools/markdown.mjs --update README.md docs/github.md
-node tools/markdown.mjs --check README.md docs/github.md
-```
+The upstream packaging and preview workflows are inactive in this fork.
 
 ## Publish change diagrams
 
-The [diagram action](../tools/diagrams/action.yml) builds this revision of the Blood renderer. Use [the workflow](../.github/workflows/diagrams.yml) with full Git history and read-only repository access. In another repository replace the local action path with `kbrock84/braki/tools/diagrams@COMMIT`, using a reviewed full commit ID.
+The [diagram action](../tools/diagrams/action.yml) builds this revision of the Blood renderer. Use [the workflow](../.github/upstream-workflows/diagrams.yml) with full Git history and read-only repository access. In another repository replace the local action path with `kbrock84/braki/tools/diagrams@COMMIT`, using a reviewed full commit ID.
 
 Keep a [gallery](diagrams/README.md) at `docs/diagrams/README.md`. Each standalone `name.braki` has a linked `name.braki.svg`. The action checks the previews, then reports missing gallery links. Reviewers still check whether the diagram explains the implementation.
 
