@@ -127,8 +127,8 @@ priv fn page_launcher()->str needs {std.sys.Env,std.sys.Fs} {
     std.sys.which("xdg-open",.BinaryOnly) ?? "open"
 }
 pub fn serve_editor(folder:str,discover:bool,open:bool)->u8 needs {std.sys.Host} {
-    let root=std.sys.Fs.resolve(if folder=="" {"."} else {folder}) ?? return cli_error("choose a folder for braki edit")
-    if !cli_dir(root) {return cli_error("choose a folder for braki edit")}
+    let root=std.sys.Fs.resolve(if folder=="" {"."} else {folder}) ?? return cli_error("choose a folder for ${cli_program()} edit")
+    if !cli_dir(root) {return cli_error("choose a folder for ${cli_program()} edit")}
     let p=Project {root,discover:discover || folder=="",recursive:discover}
     scan_project(mut p)
     editor_loop("connect",mut p,open,"")

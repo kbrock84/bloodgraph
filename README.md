@@ -14,6 +14,42 @@ from a shell.
 
 [Architecture](docs/diagrams/README.md) · [Extension interface](blood/braki/plugin.blood) · [Apache 2.0](LICENSE)
 
+## Try Bloodgraph
+
+Build in Linux or WSL with Blood 0.0.20, Clang, LLD, Make and Node 22.12+.
+Run these commands from the repository root.
+
+```sh
+make bloodgraph
+./target/bloodgraph/bin/bloodgraph view docs/diagrams/bloodgraph.braki
+./target/bloodgraph/bin/bloodgraph run examples/first-run.braki --plan
+```
+
+The plan previews the steps without running commands or contacting an agent.
+Use `bloodgraph theme` to list palettes and `bloodgraph theme glass` to try
+the full-canvas Studio view in a supported terminal. Run `make test` with
+Python 3 to check both the native CLI and the editor protocols.
+
+### Run inside Neoblood
+
+With [Neoblood](https://github.com/kbrock84/neoblood) on your PATH, run
+`make demo` or `make demo NEOBLOOD=/path/to/neoblood`. Press **Space a f**
+then **r** to review the offline demo. Use **y** then **Enter** to approve
+each request or **d** to decline. Press **t** for the timeline and **g** for
+the graph.
+
+For this session, Neoblood looks up tools on PATH. A local `braki` alias
+points to Bloodgraph in the build directory. Installed tools stay in place.
+An existing private Braki language server still takes precedence. Other
+editors can use `bloodgraph lsp` and `bloodgraph run file.braki --stdio`
+directly.
+
+Bloodgraph starts with the Neoblood palette. It saves themes under
+`$XDG_CONFIG_HOME/bloodgraph/themes` (normally `~/.config/bloodgraph/themes`)
+and run notes and approvals under `~/.bloodgraph`. An absolute `BRAKI_HOME`
+overrides the run directory for compatibility. The [upstream build](blood/README.md)
+retains Braki defaults.
+
 ## Braki reference
 
 The reference below describes upstream Braki, including its packages and site.

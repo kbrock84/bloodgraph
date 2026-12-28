@@ -120,7 +120,7 @@ priv fn run_start(bus:LiveBus,d:braki.Diagram, file:str, settings:Settings)->u8 
     run_preflight(plan,settings,cwd)?
     let base=std.sys.Env.var("BRAKI_HOME") ?? ""
     let usual=std.sys.Env.var("HOME") ?? (std.sys.Env.var("USERPROFILE") ?? "")
-    let home=if std.path.is_abs_in(std.path.host_flavor(),base) {base} else if std.path.is_abs_in(std.path.host_flavor(),usual) {"$usual/.braki"} else {fail braki.RunError {message:"can't find your home folder"}}
+    let home=if std.path.is_abs_in(std.path.host_flavor(),base) {base} else if std.path.is_abs_in(std.path.host_flavor(),usual) {"$usual/.${cli_program()}"} else {fail braki.RunError {message:"can't find your home folder"}}
     if settings.here && plan.editing && std.path.is_under_in(std.path.host_flavor(),home,cwd) {
         fail braki.RunError {message:"agents could change what you agreed to from here; run it in a folder of its own"}
     }
@@ -164,7 +164,7 @@ priv fn run_start(bus:LiveBus,d:braki.Diagram, file:str, settings:Settings)->u8 
 
 priv fn perform(bus:LiveBus,d:braki.Diagram, file:str, settings:Settings)->u8 needs {std.sys.Host,std.tasks.Tasks} {
     run_start(bus,d,file,settings) catch { braki.RunError {message}=>{
-        if settings.tui {live_emit(bus,"{\"summary\":${std.json.encode(braki.run_clean(run_display_output(message)))}}")} else {std.sys.Stdio.eprintln("braki: ${braki.run_clean(message)}")}
+        if settings.tui {live_emit(bus,"{\"summary\":${std.json.encode(braki.run_clean(run_display_output(message)))}}")} else {std.sys.Stdio.eprintln("${cli_program()}: ${braki.run_clean(message)}")}
         1
     } }
 }

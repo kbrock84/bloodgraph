@@ -1,7 +1,7 @@
 namespace braki_cli
 
 pub fn cli_error(text:str)->u8 needs { std.sys.Stdio } {
-    std.sys.Stdio.eprintln("braki: $text")
+    std.sys.Stdio.eprintln("${cli_program()}: $text")
     2
 }
 
@@ -97,13 +97,13 @@ priv fn dispatch(a:Arguments)->u8 needs { std.sys.Host, std.os.Libc, TuiWin, std
             "edit" => {
                 if a.browser {return serve_editor(arg,a.discover,a.settings.open)}
                 if !a.settings.open || !std.sys.Stdio.is_tty(0) || !std.sys.Stdio.is_tty(1) {
-                    return cli_error("braki edit needs an interactive terminal. Use braki edit --browser to connect braki.dev")
+                    return cli_error("${cli_program()} edit needs an interactive terminal. Use ${cli_program()} edit --browser to connect braki.dev")
                 }
                 return tui_project(arg,a.discover)
             },
             "architecture" => return investigate(arg,a),
             "review" => {
-                if n==1 {return cli_error("supply a patch file or pipe a diff with git diff | braki review -")}
+                if n==1 {return cli_error("supply a patch file or pipe a diff with git diff | ${cli_program()} review -")}
                 return review_patch(arg,a.settings.open)
             },
             "check" | "run" => {
@@ -113,7 +113,7 @@ priv fn dispatch(a:Arguments)->u8 needs { std.sys.Host, std.os.Libc, TuiWin, std
             _ => if n==1 {return process_file(a,cmd,false,false)}
         }
     }
-    cli_error("unexpected argument '${a.words[1]}'\nrun braki --help for usage")
+    cli_error("unexpected argument '${a.words[1]}'\nrun ${cli_program()} --help for usage")
 }
 
 pub fn main()->u8 {
